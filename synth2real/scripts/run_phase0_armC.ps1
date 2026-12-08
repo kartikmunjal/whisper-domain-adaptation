@@ -2,6 +2,8 @@
 # with the repository's unchanged LoRA configuration. Run from the repo root.
 param([string]$Python = "C:\s2r_env311\Scripts\python.exe")
 $ErrorActionPreference = "Stop"
+# required by the repo's deterministic-algorithms setting (reproducibility.py)
+$env:CUBLAS_WORKSPACE_CONFIG = ":4096:8"
 function Run { & $Python @args; if ($LASTEXITCODE -ne 0) { throw "failed: $args" } }
 
 if (-not (Test-Path data\financial_research\train_manifest.parquet)) {
