@@ -87,11 +87,18 @@ def validate(df: pd.DataFrame, cfg: dict) -> None:
         raise ValueError("manifest ids are not unique")
 
 
+def _canonical(value):
+    if hasattr(value, "tolist"):          # numpy arrays from parquet list columns
+        value = value.tolist()
+    if isinstance(value, (list, tuple, dict)):
+        return json.dumps(value, sort_keys=True, default=str)
+    return None if pd.isna(value) else str(value)
+
+
 def fingerprint(df: pd.DataFrame) -> str:
     """Content hash independent of row order, file format and index."""
     rows = sorted(
-        json.dumps({str(k): (None if pd.isna(v) else str(v)) for k, v in row.items()},
-                   sort_keys=True)
+        json.dumps({str(k): _canonical(v) for k, v in row.items()}, sort_keys=True)
         for row in df.to_dict("records")
     )
     digest = hashlib.sha256()

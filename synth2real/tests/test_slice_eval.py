@@ -150,3 +150,11 @@ def test_fingerprint_is_order_independent():
     a = pd.DataFrame({"id": ["a", "b"], "x": [1, 2]})
     assert fingerprint(a) == fingerprint(a.iloc[::-1].reset_index(drop=True))
     assert fingerprint(a) != fingerprint(a.assign(x=[1, 3]))
+
+
+def test_fingerprint_handles_list_columns():
+    a = pd.DataFrame({"id": ["a", "b"], "terms": [np.array(["x", "y"]), np.array([], dtype=object)]})
+    assert len(fingerprint(a)) == 64
+    b = a.copy()
+    b.at[0, "terms"] = np.array(["x", "z"])
+    assert fingerprint(a) != fingerprint(b)
