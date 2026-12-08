@@ -1,0 +1,193 @@
+# synth2real preregistration
+
+**Status: DRAFT. Not locked.**
+**Locked on: ____-__-__** (left blank until the project owner approves; no training run for arms B to F starts before this is filled)
+
+Drafted 2026-12-08. Anything marked **TODO(owner)** is a decision that belongs to the project owner, not to the author of this draft.
+
+This file is meant to be read on its own. Section 12 lists every artifact that supports a statement below.
+
+---
+
+## 1. Question and hypotheses
+
+**Question.** With a small amount of real in-domain speech, can synthetic speech that is matched to real recordings make a Whisper-small LoRA adapter beat one trained on the real clips alone, on calls it has never seen?
+
+| ID | Hypothesis | Primary contrast (paired, held-out calls) | Expected sign |
+|---|---|---|---|
+| H1 | Data efficiency: real-only adapters improve smoothly as real clips increase (10, 25, 50, 100). | WER(B at 100) minus WER(B at 10), overall | negative |
+| H2 | Matched pauses: synthesis with pause lengths sampled from the real silence distribution removes the naive-synthetic regression. | WER(D) minus WER(C2), overall (C2 is defined in section 4) | negative |
+| H3 | Learned selection: keeping the synthetic clips a real-vs-synthetic classifier scores as most real-looking beats keeping all of them. | WER(E) minus WER(E0), overall (E0 is a random subset of equal size) | negative |
+| H4 | Mixture beats real-only at budgets of 50 clips or fewer, without hurting common speech. | WER(F at N) minus WER(B at N), overall, for N in {10, 25, 50} | negative |
+
+"Smoothly" in H1 is made operational in section 7. A hypothesis is supported only if its decision rule in section 7 is met; otherwise it is reported as not supported, with the same detail as a support.
+
+## 2. Evidence status of the starting point
+
+All items below are in this repository and were checked before drafting. Evidence status uses four labels: *measured here* (an artifact in this repo regenerates it), *source-reported*, *owner-declared*, *not verified*.
+
+- Whisper-small LoRA adapters trained on Edge-TTS financial speech scored 11.47% mean WER on 20 real Earnings-21 clips versus 10.55% for frozen Whisper-small (`experiments/results/earnings21/summary.md`). Measured here.
+- The common-speech slice of that study shows 22.34% for every one of the five seeds, with the same 23 introduced deletions in each. Re-reading the per-clip predictions (`experiments/results/earnings21/seed_*/finetuned.json`) shows that clip `a7d792884020a012` (5.7 s, 20 reference words) is transcribed as 2 words by all five adapters and as 24 words by the frozen model. The earlier "stable common-speech regression" therefore rests on one clip. Measured here, from existing artifacts.
+- The silence-fraction mismatch (Cliff's delta -0.510, synthetic mean 0.245, real mean 0.149) is a descriptive difference between the synthetic training manifest and the same 20 clips (`experiments/results/earnings21/REGRESSION_DIAGNOSIS.md`). It is an association, not a demonstrated cause. Whether it drives the regression is what Phases 0 and 2 test.
+- Post-hoc silence augmentation did not help (`experiments/results/earnings21_augmented/comparison.md`). Measured here.
+- The existing bootstrap resamples clips. This study has several clips per call, so it resamples calls (section 6).
+
+## 3. Data
+
+**Source.** Earnings-21 (Rev; Hugging Face mirror `Revai/earnings21` at revision `33b26fbc8bb1e1ab1815d89867c65f13ffdb7422`; references from `revdotcom/speech-datasets` at revision `c05ab6fd8b4b627d123c922a22a39e993dd37635`). 44 calls, 44 different companies, 39.26 hours (`synth2real/data/earnings21/_source_cache/file-metadata.csv`, retrieved by `synth2real/data_prep/build_turns.py`). Licence: CC BY-SA 4.0 (see README.md for what that permits).
+
+**Unit.** A *turn* is a complete speaker turn: a maximal run of tokens by one speaker in the `.nlp` reference, matched to the corresponding run of segments in the `.rttm` file. The `.nlp` files carry no word timestamps, so turn boundaries are the only timing available. A turn is eligible if it lasts 5 to 300 seconds and has at least 8 words.
+
+**Alignment rule.** A call is used only if its `.nlp` and `.rttm` speaker-run sequences are identical. 26 of 44 calls pass; 18 do not and are excluded, not repaired (`synth2real/data/earnings21/splits.json`, key `unaligned_calls_excluded`). Repairing them would require a new aligner and would put label noise into the references. Excluding them is a loss of data and is stated as a limitation.
+
+**Partitions (call-disjoint, rule fixed before any model was run).** Calls are shuffled with seed 20261208. Calls fill the train pool until it holds at least 200 turns of 30 seconds or less (twice the largest budget, so different seeds draw different clips). The next 4 calls are dev. All remaining calls are test. Counts from `splits.json`:
+
+| Partition | Calls | Turns 5-300 s | Turns 5-30 s | Domain-term turns (5-300 s / 5-30 s) | Hours (5-300 s) |
+|---|---:|---:|---:|---:|---:|
+| train pool | 11 | 441 | 216 | 22 / 4 | 5.709 |
+| dev | 4 | 133 | 71 | 5 / 2 | 1.607 |
+| test | 11 | 412 | 196 | 21 / 5 | 5.385 |
+
+Each call is in exactly one partition and each call is a different company, so no company is in two partitions. Speaker identity across calls is not recorded in the source, so a person speaking on two calls cannot be excluded. Status: not verifiable.
+
+**Roles.**
+
+- *Train pool*: source of real training clips (turns of 30 s or less, because Whisper's window is 30 s) and of text and acoustic statistics for synthesis.
+- *Dev*: used only for the choices named in section 8 (step-count calibration, choice between arms D and E for arm F). Never for the final claims.
+- *Test*: sealed. Not opened until this plan is locked and Phase 3 is complete. A test-exposure log is kept in RESULTS.md.
+- Phase 0 evaluates arms A and C on train-pool and dev calls only, so test stays sealed.
+
+**Evaluation turns.** For every evaluated call, all turns containing a domain term are kept, plus a seeded sample of the remaining turns up to 25 turns per call (seed 20261208). Turns of 5 to 300 s are decoded in 30 s chunks with a 5 s stride, as in the earlier study, identically for every arm.
+
+**Domain terms.** The 45-term list in `synth2real/configs/financial_terms.txt` (sha256 `27678f147dbbf03e76e27cdc8a94afb03436b6f51320d92c7747dd0a5b0cc3ba`, a copy of the list the earlier study used). A turn is a *domain* turn if its reference contains any term as whole words, otherwise it is a *common-speech* control turn. Matching uses reference text only.
+
+**Known data limit.** Domain turns are rare: 21 in the whole test partition (5 of them 30 s or shorter). Domain-term WER is therefore reported with its interval and a low-n flag, and is never the primary metric for any hypothesis.
+
+**Real training budgets.** For each seed, the train-pool turns of 30 s or less are ordered by a seeded permutation; budget N takes the first N, so budgets are nested within a seed (10 within 25 within 50 within 100). Seeds: 11, 22, 33, 44, 55.
+
+**Synthetic data.**
+
+- Voices: the repository's Edge-TTS catalog. It has 12 voices, not 14 as an older docstring says (`src/whisper_adapt/data/financial.py`). Train/validation/test voice sets follow the existing split (8/2/2).
+- Arm C reuses the repository's existing template corpus, regenerated by `scripts/prepare_financial_research_data.py`, so that it reproduces the known regression.
+- Arms C2, D, E, E0 and F use text drawn only from train-pool calls (sentences from train-pool turns). No dev or test text is used for synthesis.
+- Synthetic corpus size K equals the training-split size of the regenerated arm-C corpus (reported in RESULTS.md), so that sizes match across C, C2 and D.
+- Edge-TTS output is not redistributed (README.md).
+
+## 4. Arms
+
+| Arm | Training data | Role |
+|---|---|---|
+| A | none (frozen Whisper-small) | floor |
+| B(N) | N real train-pool clips, N in {10, 25, 50, 100} | H1; baseline for H4 |
+| C | existing naive template synthetic corpus | reproduces the known regression |
+| **C2** | naive synthetic speech (no pause control) of the same sentences as D, same K | **added by this draft**: isolates the pause effect for H2, because C and D differ in text as well as pauses |
+| D | pause-matched synthetic, K clips, pause statistics from the full train pool | H2 |
+| E | D filtered to the top 50% by classifier score | H3 |
+| **E0** | random 50% of D (same size as E, seeded) | **added by this draft**: separates "better clips" from "fewer clips" for H3 |
+| F(N) | N real clips plus the synthetic arm chosen on dev (D or E), N in {10, 25, 50} | H4 |
+
+C2 and E0 are additions to the arm list in the project brief. They are needed for the contrasts to mean what H2 and H3 say. **TODO(owner): confirm or strike C2 and E0 before locking.**
+
+**Fairness rule for F.** In arm F(N), the pause statistics and the classifier are fitted using only the same N real clips that F trains on, never the full train pool. Otherwise F would see more real speech than B(N). Arms D and E use the full train pool for statistics (distribution access only, no real audio-text pairs in training), which is stated as a difference in access.
+
+**Pause matching (arm D).** Real pauses are measured on train-pool audio as runs of at least 100 ms of frames more than 40 dB below the clip peak (frame definition as in `slice_eval/features.py`). Synthetic sentences are split at clause punctuation, each piece is synthesised separately, and pieces are joined with silence whose length is sampled from the real interior-pause distribution; leading and trailing silence are sampled from the real distribution too. Pauses are filled with noise at the real median pause level rather than digital zeros. This filling choice is made now, before any result, and is not ablated unless Phase 2 is a null.
+Matching check, run before training D: |Cliff's delta| of silence fraction between the D corpus and the train-pool real clips must be below 0.147 (the conventional "negligible" bound). If it is not, D is not trained and the generator is revised and re-checked, with the revision logged.
+
+**Classifier (arm E).** Logistic regression on acoustic descriptors (silence fraction, active-frame SNR, spectral centroid, spectral tilt, voiced fraction, RMS level, pitch median and range), real train-pool clips versus synthetic clips, scored as P(real). Real-class scores are produced by call-grouped cross-validation. Keep share: 50%, fixed now. Nothing about the classifier is tuned on test.
+
+## 5. Training recipe
+
+The LoRA configuration is the repository's existing one (`configs/financial_finetune.yaml`): rank 32, alpha 64, dropout 0.05, targets `q_proj k_proj v_proj out_proj fc1 fc2`, learning rate 5e-5, fp16, micro-batch 2 with 16 accumulation steps (effective batch 32), warmup 5, 5 epochs, early stopping patience 5 on a synthetic validation set. Arms C, C2, D, E, E0 use it unchanged.
+
+**One flagged deviation, for arms with real clips (B, F).** With an effective batch of 32 and 5 epochs, N = 10 gives 5 optimizer steps in total, so the H1 curve would mostly measure how many steps were taken. For B and F the schedule is therefore defined in optimizer steps with effective batch 8. The step count is chosen once, on the dev partition, from the grid {50, 100, 200, 400}, using B at N = 50 and seed 11, then fixed for all B and F runs. **TODO(owner): approve this deviation and grid.** Choosing it uses dev only and is recorded in RESULTS.md.
+
+Single GPU (RTX 3070, 8 GB), launched with the repository's `scripts/run_finetune.py` pattern. A Colab GPU may be used for overflow; any run on a different GPU is labelled with its device in the provenance file.
+
+## 6. Metrics and slices
+
+Implemented by `synth2real/slice_eval` (one command, section 11). Per system and per slice it reports corpus WER (errors over reference words, normalisation as in `slice_eval/wer.py`), and for every comparison the paired difference with a bootstrap interval.
+
+- **Overall** WER: the primary metric for H1 to H4.
+- **Domain-term** WER and **common-speech control** WER (definitions in section 3).
+- **Slices:** silence fraction, speaking rate (reference words per second of clip), SNR band (active-frame SNR as in Amendment 2 of `REAL_FINANCIAL_AUDIO_PLAN.md`), each in three bands. For confirmatory runs the band edges are the terciles of the train-pool turns' feature values, stored in the split artifacts. They are never computed from test results.
+- Slice results are exploratory. They are reported with intervals and a low-n flag, with no multiplicity correction, and are never used to select a model.
+
+## 7. Statistics and decision rules
+
+- **Unit of resampling:** the call. Calls are drawn with replacement, every evaluated turn of a drawn call comes along, and WER is recomputed from summed errors and summed reference words. Paired comparisons use the same drawn calls for both systems.
+- **Seeds:** five. Per-clip error counts are averaged over the seeds of an arm before resampling, so the interval reflects sampling of calls given those five trained adapters. Per-seed overall WERs and per-seed differences are reported next to every contrast. Seed-to-seed variation is therefore described but not folded into the interval, which is a stated limitation.
+- **Resamples:** 10,000, fixed seed 20261208, 95% intervals.
+- **Family and correction:** six primary tests: H1, H2, H3 and H4 at N = 10, 25 and 50. Holm step-down at family-wise alpha 0.05. The Holm-adjusted interval for a test with step-down multiplier k (k = 6 for the smallest p-value, down to 1) is the bootstrap interval at level 1 - 0.05/k. A test is significant when its adjusted interval excludes zero, which is equivalent to adjusted p below 0.05.
+- **Effect sizes:** every primary contrast reports the difference in WER percentage points with its interval, and the relative change.
+
+**Decision rules.**
+
+- **H1** supported if the Holm-adjusted interval for WER(B at 100) minus WER(B at 10) excludes zero on the negative side **and** the point estimates fall at every step 10 to 25 to 50 to 100. The curve is called *flat* if the interval for WER(B at 100) minus WER(A) includes zero.
+- **H2** supported if the adjusted interval for D minus C2 excludes zero on the negative side. Also reported, not decisive: D minus A and D minus C.
+- **H3** supported if the adjusted interval for E minus E0 excludes zero on the negative side. Also reported: E minus D.
+- **H4** supported at budget N (N = 10, 25, 50) if the adjusted interval for F(N) minus B(N) excludes zero on the negative side **and** common-speech WER of F(N) minus B(N) is no more than M percentage points worse, with M below. H4 is supported overall if it is supported at every N tested; otherwise the budgets where it holds and fails are reported separately.
+- **M, the common-speech margin: TODO(owner).** Value: ______ percentage points. A proposed value with reasoning is given in the Phase 0 report; it is not adopted until written here.
+
+## 8. Choices made on dev only
+
+1. The step count for B and F (section 5).
+2. The synthetic arm used in F: E if E beats D on dev overall WER with a call-clustered paired interval excluding zero; otherwise D.
+
+No other choice may use dev or test results. Thresholds and rules in this file may not be changed after results are seen; a change needs a dated amendment (section 13) and the earlier results stay in the record.
+
+## 9. Out-of-domain check
+
+The best arm (by the section 7 rules) is re-evaluated against frozen Whisper-small on the 24 English medical-dictation clips of `corti/med-dictate` (loader: `scripts/prepare_med_dictate_eval.py`). It is reported even if it regresses. The earlier study's frozen WER for these clips is 24.93% (`README.md`), to be regenerated with `slice_eval`.
+
+## 10. Phases, gates and stop rules
+
+A failed gate is a finding. It is written up in the same format as a pass, and no threshold is changed after results are seen.
+
+| Phase | Work | Gate |
+|---|---|---|
+| 0 | Evaluator, call-disjoint split, this plan, reproduction of the known regression (A versus C) on train-pool and dev calls | **G0a:** the interval for C minus A overall WER lies above zero. **G0b:** in the silence-fraction slice, the interval for C minus A lies above zero in at least one of the three bands, and all three bands are reported. Test calls are not used. |
+| 1 | Arm B at 10/25/50/100 | Stop rule: if the curve is flat (section 7), real data is not the bottleneck; stop and report. |
+| 2 | Arms C2 and D; matching check | Stop rule: if D minus C2 does not exclude zero, continue only if the slice results point to another driver; otherwise write up the null. |
+| 3 | Arms E0 and E; dev choice for F | Report H3 either way. |
+| 4 | Arm F, then the sealed test evaluation of all arms, Holm, out-of-domain check | Final write-up, including all negative results. |
+
+Each phase ends with a stop for owner sign-off.
+
+## 11. Evaluator command
+
+```
+python -m synth2real.slice_eval \
+  --manifest MANIFEST.parquet --audio-root DIR \
+  --config synth2real/configs/metrics_earnings21.yaml \
+  --model openai/whisper-small --adapter ADAPTER_DIR [--adapter ...] \
+  --reference-model openai/whisper-small \
+  --out report.json
+```
+
+It also scores saved predictions (`--predictions`, `--reference-predictions`), so every number in RESULTS.md regenerates from committed prediction files without a GPU.
+
+## 12. Artifacts and regeneration
+
+- Split and turn table: `synth2real/data/earnings21/splits.json`, `turns.parquet` from `synth2real/data_prep/build_turns.py`.
+- Clips and manifests: `synth2real/data_prep/cut_clips.py` (audio is not committed).
+- Evaluator and tests: `synth2real/slice_eval`, `synth2real/tests`.
+- Each result JSON records the manifest fingerprint (a content hash independent of row order), the metric-config hash, the vocabulary hash, adapter file hashes and the git commit.
+
+## 13. Amendment log
+
+None yet.
+
+## 14. Threats to validity
+
+- Eleven test calls is a small number of clusters, so intervals will be wide and small effects will not be detectable. Section 7 reports intervals rather than only p-values for that reason.
+- 18 of 44 calls are excluded for misalignment, which may bias the calls in use (for example towards simpler turn-taking). Not verifiable.
+- Turn boundaries come from diarisation, not from forced alignment of words, so a few reference words may sit just outside a boundary. This affects every arm equally.
+- Speaker overlap between partitions cannot be ruled out.
+- The synthetic voices are one vendor's neural voices. Results do not transfer to other synthesis systems.
+- The earlier regression evidence rests on 20 clips, one of which carries the common-speech effect.
+- Decoding is greedy with chunked long-form inference; other decoding settings may change absolute WER.
+
+## 15. Sign-off
+
+- Project owner approval and lock date: ____________________
+- Phase 0 gate result is recorded in RESULTS.md.
