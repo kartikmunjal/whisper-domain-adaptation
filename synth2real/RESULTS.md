@@ -15,7 +15,60 @@ listed in each phase block below.
 ## Phase 0: harness and reproduction of the known regression
 
 <!-- BEGIN PHASE0 -->
-not run
+Report: `synth2real/results/phase0/armC_vs_armA.json` (schema 1).
+Manifest: `synth2real\data\earnings21\phase0_manifest.parquet`, 339 turns, fingerprint `1e60bbb7d45ac0e6afc6dfae2eb2039d4ddb4b00ddfa9c5851c58cb1d728c3bb`.
+Config sha256 `29550778ff8979c6446bac71e6a71996c932582549316862f5c2bcb701edb483`; vocabulary sha256 `27678f147dbbf03e76e27cdc8a94afb03436b6f51320d92c7747dd0a5b0cc3ba`.
+Arm C: 5 adapters, per-seed overall WER % 15.85, 15.34, 15.47, 15.69, 15.16.
+Arm A: frozen `openai/whisper-small`, overall WER % 14.72.
+Adapter fingerprints: `064f4faccc9b`, `5b4bb9cc211e`, `d0e1748cd988`, `1190c5f90d5a`, `621ba6e28cca`.
+
+```
+C (naive synthetic) versus A (frozen); intervals are 95%, calls resampled
+
+slice                              clips calls  words  model WER %             reference WER %         model - reference, pp      flag
+--------------------------------------------------------------------------------------------------------------------------------------
+overall                              339    15  47389   15.50 [13.60, 17.72]    14.72 [12.99, 16.58]    +0.78 [+0.27, +1.44]     
+
+domain_terms                          27     8   7357   12.53 [10.21, 15.32]    11.38 [8.29, 14.73]     +1.15 [+0.20, +2.32]     
+
+common_speech                        312    15  40032   16.05 [13.98, 18.35]    15.34 [13.59, 17.17]    +0.71 [+0.11, +1.50]     
+
+silence_fraction [-inf, 0.08408)     113    14  18060   15.55 [11.62, 19.53]    14.41 [11.59, 16.99]    +1.13 [-0.05, +2.58]     
+silence_fraction [0.08408, 0.1685)   113    14  15682   13.93 [11.95, 16.43]    13.31 [11.08, 15.99]    +0.62 [+0.12, +1.20]     
+silence_fraction [0.1685, +inf)      113    14  13647   17.24 [14.96, 20.09]    16.74 [14.43, 19.43]    +0.49 [-0.16, +1.09]     
+
+speaking_rate [-inf, 2.71)           113    15  13418   14.79 [12.25, 18.29]    14.20 [11.41, 17.60]    +0.60 [+0.17, +1.22]     
+speaking_rate [2.71, 3.192)          113    15  20858   15.82 [12.60, 19.72]    14.83 [12.01, 17.59]    +0.99 [-0.07, +2.44]     
+speaking_rate [3.192, +inf)          113    15  13113   15.71 [14.39, 17.08]    15.08 [13.77, 16.70]    +0.63 [-0.04, +1.19]     
+
+snr_band [-inf, 27.92)               113    14  15054   16.19 [12.50, 20.77]    15.35 [12.61, 18.65]    +0.84 [-0.55, +2.73]     
+snr_band [27.92, 32.08)              113    14  20501   15.31 [13.55, 16.83]    14.41 [12.60, 15.96]    +0.89 [+0.46, +1.38]     
+snr_band [32.08, +inf)               113    14  11834   14.95 [13.23, 17.57]    14.45 [12.73, 17.00]    +0.50 [+0.18, +0.87]     
+```
+
+Bin edges (computed on this manifest, as the Phase 0 config states):
+
+- silence_fraction (silence_fraction): 0, 0.08408, 0.1685, 0.7109
+- speaking_rate (speaking_rate_wps): 0.5371, 2.71, 3.192, 7.381
+- snr_band (heuristic_snr_db): 1.786, 27.92, 32.08, 42.49
+
+Gate (PLAN.md section 10):
+
+- **G0a** (C minus A, overall, interval above zero): +0.78 pp [+0.27, +1.44] -> **met**.
+- **G0b** (silence-fraction slice, interval above zero in at least one band): silence_fraction [-inf, 0.08408): not above zero; silence_fraction [0.08408, 0.1685): above zero; silence_fraction [0.1685, +inf): not above zero -> **met**.
+- **Phase 0 gate: PASS.**
+
+Test partition: not used. Calls evaluated: train pool and dev (15 calls).
+
+Mechanical reading of the slices (counts, not interpretation):
+
+- silence_fraction: C minus A has a positive point estimate in 3 of 3 bands.
+- speaking_rate: C minus A has a positive point estimate in 3 of 3 bands.
+- snr_band: C minus A has a positive point estimate in 3 of 3 bands.
+- silence-fraction point estimates by band, low to high: +1.13, +0.62, +0.49 pp.
+- Common-speech C minus A interval half-width on this set: 0.70 pp (15 calls).
+- Arm C training corpus (`synth2real/results/phase0/armC_corpus_report.json`): 294 training clips (this is K in PLAN.md section 3), 490 generated in total.
+- Training provenance per seed: `synth2real/results/phase0/armC_provenance/`; per-clip predictions: `synth2real/results/phase0/predictions/`.
 <!-- END PHASE0 -->
 
 ## Phase 1: real-only data efficiency (arm B)

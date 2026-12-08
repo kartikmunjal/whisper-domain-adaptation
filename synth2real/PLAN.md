@@ -125,7 +125,7 @@ Implemented by `synth2real/slice_eval` (one command, section 11). Per system and
 - **H1** supported if the Holm-adjusted interval for WER(B at 100) minus WER(B at 10) excludes zero on the negative side **and** the point estimates fall at every step 10 to 25 to 50 to 100. The curve is called *flat* if the interval for WER(B at 100) minus WER(A) includes zero.
 - **H2** supported if the adjusted interval for D minus C2 excludes zero on the negative side. Also reported, not decisive: D minus A and D minus C.
 - **H3** supported if the adjusted interval for E minus E0 excludes zero on the negative side. Also reported: E minus D.
-- **H4** supported at budget N (N = 10, 25, 50) if the adjusted interval for F(N) minus B(N) excludes zero on the negative side **and** common-speech WER of F(N) minus B(N) is no more than M percentage points worse, with M below. H4 is supported overall if it is supported at every N tested; otherwise the budgets where it holds and fails are reported separately.
+- **H4** supported at budget N (N = 10, 25, 50) if the adjusted interval for F(N) minus B(N) excludes zero on the negative side **and** the common-speech control is non-inferior: the upper bound of the 95% paired interval for common-speech WER of F(N) minus B(N) is at most M percentage points, with M below. H4 is supported overall if it is supported at every N tested; otherwise the budgets where it holds and fails are reported separately.
 - **M, the common-speech margin: TODO(owner).** Value: ______ percentage points. A proposed value with reasoning is given in the Phase 0 report; it is not adopted until written here.
 
 ## 8. Choices made on dev only
@@ -175,7 +175,7 @@ It also scores saved predictions (`--predictions`, `--reference-predictions`), s
 
 ## 13. Amendment log
 
-None yet.
+- 2026-12-08, before lock and before any arm B to F run: the H4 common-speech condition was reworded from a point-estimate comparison to the non-inferiority form above (upper interval bound at most M). Reason: Phase 0 showed the paired common-speech interval alone has a half-width near 0.7 pp on 15 calls, so a point-estimate rule would be decided by noise.
 
 ## 14. Threats to validity
 

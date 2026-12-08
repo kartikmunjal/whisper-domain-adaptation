@@ -21,7 +21,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--report", required=True)
     ap.add_argument("--results", default="synth2real/RESULTS.md")
-    ap.add_argument("--manifest-summary", default=None, help="JSON line printed by cut_clips.py")
+    ap.add_argument("--corpus-report", default="synth2real/results/phase0/armC_corpus_report.json")
     args = ap.parse_args()
     rep = json.loads(Path(args.report).read_text(encoding="utf-8"))
     rows = rep["rows"]
@@ -64,6 +64,28 @@ def main() -> None:
         f"- **Phase 0 gate: {'PASS' if (g0a and g0b) else 'FAIL'}.**",
         "",
         "Test partition: not used. Calls evaluated: train pool and dev (15 calls).",
+    ]
+    def positives(group):
+        rs = [r for r in rows if r["group"] == group]
+        return sum(r["delta_model_minus_reference"]["estimate"] > 0 for r in rs), len(rs)
+
+    common = by_name["common_speech"]["delta_model_minus_reference"]
+    half = (common["ci_high"] - common["ci_low"]) / 2
+    corpus = json.loads(Path(args.corpus_report).read_text(encoding="utf-8"))
+    lines += [
+        "",
+        "Mechanical reading of the slices (counts, not interpretation):",
+        "",
+        *[f"- {g}: C minus A has a positive point estimate in {positives(g)[0]} of {positives(g)[1]} bands."
+          for g in ("silence_fraction", "speaking_rate", "snr_band")],
+        "- silence-fraction point estimates by band, low to high: "
+        + ", ".join(f"{100 * r['delta_model_minus_reference']['estimate']:+.2f}" for r in silence) + " pp.",
+        f"- Common-speech C minus A interval half-width on this set: {100 * half:.2f} pp "
+        f"({common['n_clusters']} calls).",
+        f"- Arm C training corpus (`{args.corpus_report}`): {corpus['split_counts']['train']} training clips "
+        f"(this is K in PLAN.md section 3), {corpus['n_samples']} generated in total.",
+        "- Training provenance per seed: `synth2real/results/phase0/armC_provenance/`; per-clip predictions: "
+        "`synth2real/results/phase0/predictions/`.",
     ]
     block = "\n".join(lines)
     path = Path(args.results)
