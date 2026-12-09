@@ -95,7 +95,36 @@ Stop-rule reading (PLAN.md section 7: flat if the interval for B(100) minus A in
 
 ## Phase 2: pause matching (arms C2, D)
 
-not run
+<!-- BEGIN PHASE2 -->
+
+Scored on the **dev partition** (4 calls, 83 turns), five seeds per arm, repository LoRA config unchanged. C2 and D take their text from train-pool turns, so train-pool calls are not used for scoring (PLAN.md section 13). Intervals resample calls and are narrow here only because the seed-averaged predictions of the arms are very close to each other; with 4 calls they should not be read as precise.
+
+**Matching check** (`results/phase2/corpus_report.json`; attempt 1 in `corpus_report_attempt1.json`): |Cliff's delta| of silence fraction versus real train-pool clips, limit 0.147.
+
+| Corpus | Median silence fraction | Cliff's delta vs real | Result |
+|---|---:|---:|---|
+| Real train-pool clips | 0.122 | | |
+| C2 (naive) | 0.236 | +0.662 | |
+| D attempt 1 | 0.145 | +0.160 | failed, generator revised |
+| D attempt 2 (trained) | 0.134 | +0.075 | passed |
+
+Naive synthesis has *more* silence than the real clips (median 0.236 against 0.122), because its clips are short single sentences with edge silence. The mismatch runs opposite to the 'real speech has more pauses' picture.
+
+| Contrast (dev overall WER) | Model | Reference | Difference, pp [95% CI] | Report |
+|---|---:|---:|---|---|
+| C2 minus A | 15.44% | 15.50% | -0.06 [-0.44, +0.17] | `C2_vs_A.json` |
+| D minus A | 15.63% | 15.50% | +0.12 [-0.26, +0.42] | `D_vs_A.json` |
+| D minus C2 (H2) | 15.63% | 15.44% | +0.19 [+0.09, +0.26] | `D_vs_C2.json` |
+| D minus C | 15.63% | 15.96% | -0.33 [-0.92, +0.12] | `D_vs_C.json` |
+| C2 minus C (exploratory, not preregistered) | 15.44% | 15.96% | -0.52 [-1.07, -0.11] | `C2_vs_C_exploratory.json` |
+
+**H2 reading (PLAN.md section 7: supported if the adjusted interval for D minus C2 excludes zero on the negative side).** D minus C2 is positive: D is slightly worse than C2 on dev, so H2 is not supported on dev. Holm adjustment and the test partition come in Phase 4.
+
+**Stop rule reading (PLAN.md section 10).** D minus C2 does not exclude zero on the negative side. The slices (`results/phase2/D_vs_C2.json`, silence-fraction bands) show no band where D beats C2. The exploratory contrast C2 minus C is negative: C2 uses the same voices as C but real-sentence text instead of templates, and shows no regression against A (C2 minus A within 0.1 pp of zero), while C is worse than A on dev. That points at text and content rather than pauses as the driver, but it is one exploratory contrast on 4 calls and is not evidence on its own. Whether to continue is the owner's decision at this gate.
+
+Caveat on D versus C2: D also differs in being built from separately synthesised clause pieces, not only in its pauses (PLAN.md section 4).
+
+<!-- END PHASE2 -->
 
 ## Phase 3: learned selection (arms E0, E)
 
