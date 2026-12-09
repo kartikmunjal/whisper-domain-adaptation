@@ -128,7 +128,35 @@ Caveat on D versus C2: D also differs in being built from separately synthesised
 
 ## Phase 3: learned selection (arms E0, E)
 
-not run
+<!-- BEGIN PHASE3 -->
+
+Scored on the **dev partition** (4 calls, 83 turns), five seeds per arm, repository LoRA config unchanged (E and E0 have 147 training clips, so 5 epochs is about half the optimizer steps of D). Both arms reuse D's validation set. Test was not decoded.
+
+**Classifier** (`results/phase3/selection_report.json`, `data/synthetic/selection_scores.csv`): logistic regression on 8 acoustic descriptors, real train-pool clips versus D train clips, out-of-fold AUROC **0.9998** (real grouped by call, synthetic by voice). The two classes are almost perfectly separable, so even after pause matching D is far from real on these descriptors.
+
+| Set | Clips | Median P(real) | Median silence fraction | Median duration (s) |
+|---|---:|---:|---:|---:|
+| D | 294 | 0.0066 | 0.134 | 5.98 |
+| E | 147 | 0.0200 | 0.137 | 5.57 |
+| E0 | 147 | 0.0060 | 0.133 | 6.16 |
+
+E and E0 share 70 of 147 clips. E keeps the least synthetic-looking clips, but all of them still score as clearly synthetic.
+
+| Contrast (dev overall WER) | Model | Reference | Difference, pp [95% CI] | Report |
+|---|---:|---:|---|---|
+| E minus A | 15.93% | 15.50% | +0.43 [-0.16, +1.27] | `E_vs_A.json` |
+| E0 minus A | 15.59% | 15.50% | +0.09 [-0.23, +0.34] | `E0_vs_A.json` |
+| E minus E0 (H3) | 15.93% | 15.59% | +0.34 [-0.04, +1.11] | `E_vs_E0.json` |
+| E minus D (arm F choice) | 15.93% | 15.63% | +0.30 [-0.40, +1.48] | `E_vs_D.json` |
+| E0 minus D | 15.59% | 15.63% | -0.03 [-0.43, +0.37] | `E0_vs_D.json` |
+
+**H3 reading (supported if the adjusted interval for E minus E0 excludes zero on the negative side).** E minus E0 is +0.34 pp with an interval that includes zero and points the wrong way, so H3 is not supported on dev. Selection by this classifier did not beat a random half of the same corpus.
+
+**Arm F choice (PLAN.md section 8: E only if E beats D with an interval excluding zero).** E minus D is +0.30 pp [-0.40, +1.48], which does not exclude zero in the favourable direction. **Arm F will use D.**
+
+Across Phases 0 to 3 on dev, no synthetic-only arm (C2, D, E, E0) is better than the frozen model by an interval that excludes zero; see the per-phase tables. Phase 4 (arm F, the sealed test evaluation, Holm correction, out-of-domain check) is the remaining work and has not started.
+
+<!-- END PHASE3 -->
 
 ## Phase 4: mixture, sealed test, out-of-domain check (arm F)
 
