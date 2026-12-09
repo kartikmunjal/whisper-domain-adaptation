@@ -55,14 +55,16 @@ def real_pause_stats(pool_manifest: Path, audio_root: Path) -> dict:
         a = load_audio(audio_root / str(p).replace("\\", "/"))
         lv = frame_levels_db(a); peak = lv.max(); silent = lv < peak - 40.0
         sil.append(float(silent.mean()))
+        l0 = t0 = 0.0  # a clip with no edge silence contributes 0 (revision 1, PLAN.md section 13)
         for s, e in runs(silent):
             d = (e - s) * 0.01
             if s == 0:
-                lead.append(d)
+                l0 = d
             elif e == len(lv):
-                trail.append(d)
+                t0 = d
             elif e - s >= MIN_PAUSE_FRAMES:
                 inter.append(d); gaps.append(float(peak - np.median(lv[s:e])))
+        lead.append(l0); trail.append(t0)
     return {"n_clips": len(df), "leading_s": lead, "trailing_s": trail, "interior_s": inter,
             "interior_gap_db": gaps, "median_gap_db": float(np.median(gaps)),
             "silence_fraction": sil,

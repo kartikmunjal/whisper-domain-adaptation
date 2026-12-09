@@ -180,6 +180,9 @@ It also scores saved predictions (`--predictions`, `--reference-predictions`), s
 
 - 2026-12-08, after lock, before any arm B result: Phase 1 scores arm B on the dev partition (4 calls, 83 turns, `data/earnings21/dev_manifest.parquet`), because the train pool is the training source and test is sealed. The Phase 1 flatness stop rule is applied to dev numbers and is provisional; the H1 test in section 7 is computed on the sealed test partition in Phase 4 from the same adapters. This names the evaluation partition for a rule already in the plan; no threshold changes. Dev has 4 calls, so Phase 1 intervals are wide.
 
+- 2026-12-08, after lock, before any arm D result: Phase 2 scores C2 and D on dev, not on train-pool calls, because their text comes from train-pool turns and scoring on those turns would test on training text. Same rule as the Phase 1 entry: names the partition, changes no threshold.
+- 2026-12-08, matching check, attempt 1 (`results/phase2/corpus_report_attempt1.json`): |Cliff's delta| of silence fraction, D versus real, was 0.160, above the 0.147 limit, so D was not trained. C2 had delta +0.66 (median silence fraction 0.236 against 0.122 for real), so naive synthesis has more silence than real speech here, not less. Cause found in the generator: leading and trailing silence were drawn only from real clips that have one, which overstates edge silence on short clips. Revision 1 counts clips with no edge silence as zero. The 0.147 limit is unchanged. If attempt 2 also fails, the result is reported to the owner and the generator is not tuned further without sign-off.
+
 ## 14. Threats to validity
 
 - Eleven test calls is a small number of clusters, so intervals will be wide and small effects will not be detectable. Section 7 reports intervals rather than only p-values for that reason.
