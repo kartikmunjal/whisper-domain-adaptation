@@ -178,6 +178,8 @@ It also scores saved predictions (`--predictions`, `--reference-predictions`), s
 - 2026-12-08, at lock: M set to 1.0 pp; C2 and E0 kept; step-based schedule (effective batch 8, grid {50, 100, 200, 400}) approved. These three were delegated to the author by the owner ("proceed with your best decisions"), not chosen by the owner personally. No arm B to F result existed at this point.
 - 2026-12-08, before lock and before any arm B to F run: the H4 common-speech condition was reworded from a point-estimate comparison to the non-inferiority form above (upper interval bound at most M). Reason: Phase 0 showed the paired common-speech interval alone has a half-width near 0.7 pp on 15 calls, so a point-estimate rule would be decided by noise.
 
+- 2026-12-08, after lock, before any arm B result: Phase 1 scores arm B on the dev partition (4 calls, 83 turns, `data/earnings21/dev_manifest.parquet`), because the train pool is the training source and test is sealed. The Phase 1 flatness stop rule is applied to dev numbers and is provisional; the H1 test in section 7 is computed on the sealed test partition in Phase 4 from the same adapters. This names the evaluation partition for a rule already in the plan; no threshold changes. Dev has 4 calls, so Phase 1 intervals are wide.
+
 ## 14. Threats to validity
 
 - Eleven test calls is a small number of clusters, so intervals will be wide and small effects will not be detectable. Section 7 reports intervals rather than only p-values for that reason.

@@ -26,7 +26,7 @@ reused unchanged for training; nothing in this folder depends on it for evaluati
 
 ## Status
 
-Phase 0 complete and awaiting owner sign-off (harness, split, plan, reproduction of the known regression). The
+Phase 0 complete; PLAN locked 2026-12-08; Phase 1 in progress (harness, split, plan, reproduction of the known regression). The
 plan is a draft and is not locked. No training run for arms B to F has started.
 See `RESULTS.md`.
 
