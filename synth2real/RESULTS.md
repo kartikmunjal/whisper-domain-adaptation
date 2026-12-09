@@ -9,8 +9,9 @@ Plan status: see `PLAN.md` ("Locked on" field). Until it is filled, only Phase 0
 
 ## Test-exposure log
 
-The test partition has not been opened. Calls evaluated so far, by phase, are
-listed in each phase block below.
+Phases 0 to 3 did not open the test partition; calls evaluated in them are listed in each phase block.
+
+**2026-12-09: the test partition is opened for Phase 4** (11 calls), after the Phase 3 report, as PLAN.md section 13 specifies. From this point test turn texts and audio exist in this repository's working data. Test is decoded once per system (five seeds each) and no choice is made from test results.
 
 ## Phase 0: harness and reproduction of the known regression
 

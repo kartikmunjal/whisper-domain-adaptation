@@ -50,7 +50,7 @@ def runs(mask):
 
 def real_pause_stats(pool_manifest: Path, audio_root: Path) -> dict:
     lead, trail, inter, gaps, sil = [], [], [], [], []
-    df = pd.read_parquet(pool_manifest)
+    df = pool_manifest if isinstance(pool_manifest, pd.DataFrame) else pd.read_parquet(pool_manifest)
     for p in df["path"]:
         a = load_audio(audio_root / str(p).replace("\\", "/"))
         lv = frame_levels_db(a); peak = lv.max(); silent = lv < peak - 40.0

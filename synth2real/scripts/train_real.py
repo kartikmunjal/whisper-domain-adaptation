@@ -35,6 +35,8 @@ def main() -> None:
     p.add_argument("--seed", type=int, required=True)
     p.add_argument("--steps", type=int, required=True)
     p.add_argument("--output-dir", required=True)
+    p.add_argument("--synthetic-manifest", default=None, help="arm F: mix these synthetic clips with the N real clips")
+    p.add_argument("--synthetic-share", type=float, default=0.5)
     a = p.parse_args()
 
     import pandas as pd, yaml, librosa
@@ -62,7 +64,24 @@ def main() -> None:
         audio, _ = librosa.load(Path(a.audio_root) / str(row["path"]).replace("\\", "/"), sr=16_000, mono=True)
         r = extractor(audio, row["sentence"])
         records.append({k: r[k].numpy().tolist() for k in ("input_features", "attention_mask", "labels")})
+    n_real = len(records)
+    if a.synthetic_manifest:
+        import numpy as np
+        syn = pd.read_parquet(a.synthetic_manifest)
+        for _, row in syn.iterrows():
+            audio, _ = librosa.load(REPO / str(row["path"]).replace("\\", "/"), sr=16_000, mono=True)
+            r = extractor(audio, row["sentence"])
+            records.append({k: r[k].numpy().tolist() for k in ("input_features", "attention_mask", "labels")})
     ds = Dataset.from_list(records)
+    if a.synthetic_manifest:
+        total = a.steps * 8
+        k_real = round(total * (1 - a.synthetic_share)); k_syn = total - k_real
+        rng = np.random.default_rng(a.seed)
+        def cycle(idx, k):
+            order = np.concatenate([rng.permutation(idx) for _ in range(-(-k // len(idx)))])
+            return order[:k]
+        picks = np.concatenate([cycle(np.arange(n_real), k_real), cycle(np.arange(n_real, len(records)), k_syn)])
+        ds = ds.select([int(i) for i in picks])  # one epoch over exactly `steps` batches of 8
 
     model.enable_input_require_grads()
     args = Seq2SeqTrainingArguments(
@@ -79,6 +98,8 @@ def main() -> None:
     model.save_pretrained(str(out / "adapter"))
     prov = collect_provenance(repo_root=REPO, arguments=vars(a), input_files=[a.config, a.pool], seed=a.seed)
     prov["clip_ids"] = list(sub["id"])
+    if a.synthetic_manifest:
+        prov["synthetic_manifest"] = a.synthetic_manifest; prov["share_synthetic"] = a.synthetic_share
     (out / "run_provenance.json").write_text(json.dumps(prov, indent=2, default=str))
     print("TRAIN_DONE", out)
 
