@@ -73,7 +73,25 @@ Mechanical reading of the slices (counts, not interpretation):
 
 ## Phase 1: real-only data efficiency (arm B)
 
-not run
+<!-- BEGIN PHASE1 -->
+
+Scored on the **dev partition** (4 calls, 83 turns; PLAN.md section 13), five seeds per budget, 100 optimizer steps at effective batch 8. Intervals resample calls (4 clusters), so they are wide. Test was not decoded.
+
+**Step-count calibration** (B, N=50, seed 11, dev overall WER; `results/phase1/calibration.json`): 50 steps 16.30%, 100 steps 12.95%, 200 steps 14.00%, 400 steps 14.67%. Chosen: 100. The grid is not monotone; the choice rests on one seed.
+
+| Arm | Dev overall WER (mean of 5 seeds) | Minus A (pp) [95% CI] | Report |
+|---|---:|---|---|
+| A frozen | 15.50% | | `curve_B10_vs_A.json` |
+| B(10) | 13.83% | -1.67 [-3.12, +0.45] | `curve_B10_vs_A.json` |
+| B(25) | 13.55% | -1.96 [-3.87, +0.85] | `curve_B25_vs_A.json` |
+| B(50) | 13.52% | -1.99 [-3.72, +0.05] | `curve_B50_vs_A.json` |
+| B(100) | 12.30% | -3.21 [-4.88, -0.75] | `curve_B100_vs_A.json` |
+
+B(100) minus B(10): -1.53 pp [-1.98, -0.87] (`curve_B100_vs_B10.json`). Holm adjustment is applied only in Phase 4 on test; these dev numbers are unadjusted.
+
+Stop-rule reading (PLAN.md section 7: flat if the interval for B(100) minus A includes zero): see the B(100) row. Per-run reports: `results/phase1/B_n*_seed*.json`; adapters and run provenance stay on the training machine (`checkpoints/`, gitignored).
+
+<!-- END PHASE1 -->
 
 ## Phase 2: pause matching (arms C2, D)
 
