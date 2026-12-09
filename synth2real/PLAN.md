@@ -1,7 +1,7 @@
 # synth2real preregistration
 
-**Status: DRAFT. Not locked.**
-**Locked on: ____-__-__** (left blank until the project owner approves; no training run for arms B to F starts before this is filled)
+**Status: LOCKED on 2026-12-08.**
+**Locked on: 2026-12-08** (the project owner delegated the three open decisions to the author on this date; see section 13)
 
 Drafted 2026-12-08. Anything marked **TODO(owner)** is a decision that belongs to the project owner, not to the author of this draft.
 
@@ -86,7 +86,7 @@ Each call is in exactly one partition and each call is a different company, so n
 | **E0** | random 50% of D (same size as E, seeded) | **added by this draft**: separates "better clips" from "fewer clips" for H3 |
 | F(N) | N real clips plus the synthetic arm chosen on dev (D or E), N in {10, 25, 50} | H4 |
 
-C2 and E0 are additions to the arm list in the project brief. They are needed for the contrasts to mean what H2 and H3 say. **TODO(owner): confirm or strike C2 and E0 before locking.**
+C2 and E0 are additions to the arm list in the project brief. They are needed for the contrasts to mean what H2 and H3 say. Both are kept (owner delegated the decision, 2026-12-08).
 
 **Fairness rule for F.** In arm F(N), the pause statistics and the classifier are fitted using only the same N real clips that F trains on, never the full train pool. Otherwise F would see more real speech than B(N). Arms D and E use the full train pool for statistics (distribution access only, no real audio-text pairs in training), which is stated as a difference in access.
 
@@ -99,7 +99,7 @@ Matching check, run before training D: |Cliff's delta| of silence fraction betwe
 
 The LoRA configuration is the repository's existing one (`configs/financial_finetune.yaml`): rank 32, alpha 64, dropout 0.05, targets `q_proj k_proj v_proj out_proj fc1 fc2`, learning rate 5e-5, fp16, micro-batch 2 with 16 accumulation steps (effective batch 32), warmup 5, 5 epochs, early stopping patience 5 on a synthetic validation set. Arms C, C2, D, E, E0 use it unchanged.
 
-**One flagged deviation, for arms with real clips (B, F).** With an effective batch of 32 and 5 epochs, N = 10 gives 5 optimizer steps in total, so the H1 curve would mostly measure how many steps were taken. For B and F the schedule is therefore defined in optimizer steps with effective batch 8. The step count is chosen once, on the dev partition, from the grid {50, 100, 200, 400}, using B at N = 50 and seed 11, then fixed for all B and F runs. **TODO(owner): approve this deviation and grid.** Choosing it uses dev only and is recorded in RESULTS.md.
+**One flagged deviation, for arms with real clips (B, F).** With an effective batch of 32 and 5 epochs, N = 10 gives 5 optimizer steps in total, so the H1 curve would mostly measure how many steps were taken. For B and F the schedule is therefore defined in optimizer steps with effective batch 8. The step count is chosen once, on the dev partition, from the grid {50, 100, 200, 400}, using B at N = 50 and seed 11, then fixed for all B and F runs. The deviation and grid are approved (owner delegated the decision, 2026-12-08). Choosing it uses dev only and is recorded in RESULTS.md.
 
 Single GPU (RTX 3070, 8 GB), launched with the repository's `scripts/run_finetune.py` pattern. A Colab GPU may be used for overflow; any run on a different GPU is labelled with its device in the provenance file.
 
@@ -126,7 +126,7 @@ Implemented by `synth2real/slice_eval` (one command, section 11). Per system and
 - **H2** supported if the adjusted interval for D minus C2 excludes zero on the negative side. Also reported, not decisive: D minus A and D minus C.
 - **H3** supported if the adjusted interval for E minus E0 excludes zero on the negative side. Also reported: E minus D.
 - **H4** supported at budget N (N = 10, 25, 50) if the adjusted interval for F(N) minus B(N) excludes zero on the negative side **and** the common-speech control is non-inferior: the upper bound of the 95% paired interval for common-speech WER of F(N) minus B(N) is at most M percentage points, with M below. H4 is supported overall if it is supported at every N tested; otherwise the budgets where it holds and fails are reported separately.
-- **M, the common-speech margin: TODO(owner).** Value: ______ percentage points. A proposed value with reasoning is given in the Phase 0 report; it is not adopted until written here.
+- **M, the common-speech margin: 1.0 percentage points.** Reasoning: the Phase 0 paired common-speech interval for C minus A had a half-width of 0.70 pp on 15 calls and will be wider on 11 test calls, so a smaller M could pass only if F were truly better than B on common speech.
 
 ## 8. Choices made on dev only
 
@@ -175,6 +175,7 @@ It also scores saved predictions (`--predictions`, `--reference-predictions`), s
 
 ## 13. Amendment log
 
+- 2026-12-08, at lock: M set to 1.0 pp; C2 and E0 kept; step-based schedule (effective batch 8, grid {50, 100, 200, 400}) approved. These three were delegated to the author by the owner ("proceed with your best decisions"), not chosen by the owner personally. No arm B to F result existed at this point.
 - 2026-12-08, before lock and before any arm B to F run: the H4 common-speech condition was reworded from a point-estimate comparison to the non-inferiority form above (upper interval bound at most M). Reason: Phase 0 showed the paired common-speech interval alone has a half-width near 0.7 pp on 15 calls, so a point-estimate rule would be decided by noise.
 
 ## 14. Threats to validity
@@ -189,5 +190,5 @@ It also scores saved predictions (`--predictions`, `--reference-predictions`), s
 
 ## 15. Sign-off
 
-- Project owner approval and lock date: ____________________
+- Project owner approval and lock date: delegated approval, 2026-12-08 (owner message: "go ahead ... proceed with your best decisions and today can be the lock date")
 - Phase 0 gate result is recorded in RESULTS.md.
