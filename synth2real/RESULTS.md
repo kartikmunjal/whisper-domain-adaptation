@@ -99,6 +99,8 @@ Mechanical reading of the slices (counts, not interpretation):
 - Training provenance per seed: `synth2real/results/phase0/armC_provenance/`; per-clip predictions: `synth2real/results/phase0/predictions/`.
 <!-- END PHASE0 -->
 
+**Gate handling (added 2026-12-10, no result or threshold changed).** G0a and G0b were both met by their written rules, G0b through the middle silence band only. The silence slice did not single out silence: the effect is positive in every silence, rate and SNR band. The brief wanted the silence slice to show the regression specifically, and the written G0b was weaker than that. The handback reported this, and work continued on the owner's go-ahead. Details: `PLAN.md` section 13, entry of 2026-12-10.
+
 ## Phase 1: real-only data efficiency (arm B)
 
 <!-- BEGIN PHASE1 -->

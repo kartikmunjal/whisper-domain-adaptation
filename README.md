@@ -23,6 +23,11 @@ Domain change is inconclusive, while the common-control slice exposes a stable
 regression. Figures, intervals, and per-seed predictions live in the generated
 artifacts rather than being hand-entered here.
 
+> **Superseded in part (2026-12-10).** The "stable regression" in the common-control slice rests on one
+> clip, and the paired interval above resamples trials, not calls. A later call-clustered study
+> ([synth2real/RESULTS.md](synth2real/RESULTS.md)) puts the naive-synthetic regression at +0.78 pp overall on 15 calls
+> and finds it is not specific to silence. The text above is kept as the record of what was reported then.
+
 The preregistered [synthetic-to-real diagnosis](experiments/results/earnings21/REGRESSION_DIAGNOSIS.md)
 finds a large silence-fraction mismatch (Cliff's delta -0.510) after correcting
 an invalid silence-floor SNR estimator. That correction reduced the SNR effect
@@ -32,6 +37,12 @@ versus 11.47% for the clean-synthetic adapters (paired +0.23 points; the 95%
 trial interval crosses zero), while common-control WER worsened by 0.53 points.
 The [ablation report](experiments/results/earnings21_augmented/comparison.md)
 therefore rejects augmentation as an improvement rather than selecting it.
+
+> **Superseded in part (2026-12-10).** The silence-fraction mismatch is a correct description of those 20 clips and
+> the synthetic manifest, but the later study ([synth2real/RESULTS.md](synth2real/RESULTS.md)) shows the regression
+> appears in every silence, speaking-rate and SNR band, so silence is an association here, not a demonstrated cause.
+> Pause-matched synthetic speech (arm D) beat its naive-text control by a small, fragile margin on the sealed test
+> partition that the dev partition did not show, and adding synthetic speech to real clips did not help; see that file.
 
 The previous medical, rank, data-scaling, synthetic-mixture, prefix-tuning, and
 catastrophic-forgetting numbers were not accompanied by sufficient primary run
