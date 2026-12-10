@@ -26,8 +26,8 @@ reused unchanged for training; nothing in this folder depends on it for evaluati
 
 ## Status
 
-Phase 0 complete; PLAN locked 2026-12-08; Phase 1 in progress (harness, split, plan, reproduction of the known regression). The
-plan is a draft and is not locked. No training run for arms B to F has started.
+All phases have run (PLAN locked 2026-12-08, sealed test evaluated 2026-12-09). Main result: a null for
+H4 (real plus synthetic did not beat real-only at 10, 25 or 50 clips); real-only data efficiency (H1) is supported.
 See `RESULTS.md`.
 
 ## Evaluator

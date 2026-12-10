@@ -1,11 +1,38 @@
 # synth2real results
 
-Template. Nothing in this file is typed by hand: each block between the markers
-is written by a script from a committed artifact, and cites that artifact.
-Phases that have not run are listed as "not run".
+Per-phase blocks below are written by scripts from committed artifacts and cite them; the summary
+section is prose written after the numbers existed and quotes them from those blocks.
 
-Plan status: see `PLAN.md` ("Locked on" field). Until it is filled, only Phase 0
-(arms A and C on train-pool and dev calls) has been run.
+Plan: locked 2026-12-08 (`PLAN.md`), with dated amendments in its section 13. All phases have run.
+
+## Summary
+
+**Question.** With a little real in-domain speech, can synthetic speech matched to real recordings make a Whisper-small LoRA adapter beat one trained on the real clips alone, on unseen calls?
+
+**Answer from the sealed test partition (11 calls, 254 turns): no evidence that it can.**
+
+- **H1, real-only data efficiency: supported.** Test WER falls from 11.47% (10 clips) to 10.76%, 10.07% and 9.76% (100 clips), against 15.65% for the frozen model. B(100) minus B(10) is -1.70 pp, Holm-adjusted interval [-2.34, -1.03].
+- **H4, real plus matched synthetic beats real-only at 50 clips or fewer: not supported at any budget.** F(10), F(25) and F(50) minus B(N) are -0.10, -0.06 and +0.19 pp, each with an adjusted interval that includes zero. The common-speech non-inferiority condition holds at every budget, so adding synthetic speech did no measurable harm and no measurable good. This is the main question and the answer is a null.
+- **H3, classifier selection beats keeping all synthetic clips: not supported.** E minus E0 is +0.12 pp [-0.19, +0.74]. The classifier separates real from synthetic almost perfectly (out-of-fold AUROC 0.9998), so it ranked clips that all look clearly synthetic.
+- **H2, pause matching removes the naive-synthetic regression: supported on test, weakly, and it contradicted dev.** D minus C2 is -0.92 pp, adjusted interval [-3.19, -0.04], whose upper end is almost at zero. On dev the same contrast was +0.19 pp. C2 has one seed (55) far from its other four. The mechanism is not isolated: D also differs from C2 in being assembled from separately synthesised clause pieces. Treat H2 as suggestive, not established.
+- **Out-of-domain (24 medical-dictation clips):** no arm differs from frozen Whisper-small with an interval that excludes zero (B(100) +1.58, F(50) +2.11, D -1.44 pp; frozen 24.93%). Seed-to-seed spread is large (B(100) per-seed WER ranges from 22.08% to 34.23%).
+
+**What the diagnosis found along the way (Phases 0 to 3).**
+- The earlier naive-synthetic regression reproduces on 15 calls but is small (+0.78 pp overall) and is not specific to silence: it appears in every silence, speaking-rate and SNR band. On the test partition arm C is +0.38 pp [+0.06, +0.69] against frozen.
+- The earlier "stable common-speech regression" came from one clip, and the earlier "interval excludes zero" held only when resampling seeds, not calls.
+- Naive synthetic speech has more silence than real speech (median silence fraction 0.236 against 0.122), the opposite of the premise that real speech has more pauses.
+
+**Limits.**
+- 11 test calls and 4 dev calls are few clusters. Small effects are not detectable, so the nulls above mean "no effect found at this size", not "no effect".
+- F gives real clips half the exposure B gets at the same step count (PLAN.md section 13, 2026-12-09). That design favours B and may understate any benefit of F.
+- The step count (100) was chosen from one seed on dev and the dev grid was not monotone.
+- Only 26 of 44 calls align and are used; domain-term turns are rare (21 in test), so domain WER is descriptive only.
+- One TTS vendor and one base model (Whisper-small). Nothing here transfers to other synthesis systems or larger models without testing.
+- C2 and the extra arm E0 were added by the plan author, with the owner delegating the decision.
+
+## Reproduction
+
+Figures regenerate from the report JSONs with `scripts/make_phase{1,2,3,4}_results.py` and `scripts/analyze_phase4.py`. Training and decoding launchers are `scripts/run_phase{1,2,3,4}.py`, `scripts/run_ood.py`. Adapters stay on the training machine and are not committed.
 
 ## Test-exposure log
 
@@ -202,5 +229,13 @@ Sealed test partition: 11 calls, 254 turns (21 domain-term turns), 3.6 h, decode
 | F50 | 10.26% | -5.39 [-6.89, -3.92] | `F50_vs_A.json` |
 
 H1 is supported: the Holm-adjusted interval excludes zero and the point estimates fall at every step (10 to 25 to 50 to 100). The curve is not flat (B(100) minus A excludes zero). H4 is not supported at every budget tested.
+
+**Out-of-domain check** (24 English medical-dictation clips, corti/med-dictate, evaluation only; each clip is its own cluster, so intervals are over clips; `results/ood/`):
+
+| System | WER | Frozen WER | Difference, pp [95% CI] |
+|---|---:|---:|---|
+| B100 | 26.51% | 24.93% | +1.58 [-5.11, +8.63] |
+| F50 | 27.04% | 24.93% | +2.11 [-3.93, +8.89] |
+| D | 23.49% | 24.93% | -1.44 [-6.33, +3.84] |
 
 <!-- END PHASE4 -->
