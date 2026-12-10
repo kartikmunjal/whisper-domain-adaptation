@@ -1,0 +1,752 @@
+[
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armF\\n10_seed33\\adapter",
+  "n_ref_words": 36600,
+  "S": 1935,
+  "D": 1387,
+  "I": 719,
+  "wer_pct": 11.040983606557377,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.3
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armFm\\n10_seed33\\adapter",
+  "n_ref_words": 36600,
+  "S": 2052,
+  "D": 1169,
+  "I": 908,
+  "wer_pct": 11.281420765027322,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armFm\\n25_seed55\\adapter",
+  "n_ref_words": 36600,
+  "S": 2032,
+  "D": 788,
+  "I": 1033,
+  "wer_pct": 10.527322404371585,
+  "n_clips_hyp_gt_1p5x_ref": 1,
+  "max_clip_hyp_over_ref": 1.5460992907801419
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armB\\n25_seed11\\adapter",
+  "n_ref_words": 36600,
+  "S": 1990,
+  "D": 1125,
+  "I": 607,
+  "wer_pct": 10.169398907103826,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.3
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armF\\n25_seed55\\adapter",
+  "n_ref_words": 36600,
+  "S": 1916,
+  "D": 933,
+  "I": 783,
+  "wer_pct": 9.923497267759563,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armF\\n10_seed11\\adapter",
+  "n_ref_words": 36600,
+  "S": 1868,
+  "D": 1369,
+  "I": 612,
+  "wer_pct": 10.51639344262295,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armF\\n50_seed44\\adapter",
+  "n_ref_words": 36600,
+  "S": 1809,
+  "D": 1408,
+  "I": 640,
+  "wer_pct": 10.53825136612022,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.2105263157894737
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\E0\\seed_33\\adapter",
+  "n_ref_words": 36600,
+  "S": 1686,
+  "D": 3453,
+  "I": 373,
+  "wer_pct": 15.060109289617486,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armB\\n100_seed55\\adapter",
+  "n_ref_words": 36600,
+  "S": 1920,
+  "D": 909,
+  "I": 720,
+  "wer_pct": 9.69672131147541,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.3
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armB\\n10_seed22\\adapter",
+  "n_ref_words": 36600,
+  "S": 1945,
+  "D": 1479,
+  "I": 690,
+  "wer_pct": 11.240437158469945,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armB\\n50_seed55\\adapter",
+  "n_ref_words": 36600,
+  "S": 1991,
+  "D": 835,
+  "I": 747,
+  "wer_pct": 9.762295081967213,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.3
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armB\\n10_seed55\\adapter",
+  "n_ref_words": 36600,
+  "S": 2107,
+  "D": 984,
+  "I": 756,
+  "wer_pct": 10.510928961748634,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armF\\n50_seed33\\adapter",
+  "n_ref_words": 36600,
+  "S": 1864,
+  "D": 1140,
+  "I": 699,
+  "wer_pct": 10.117486338797814,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.3
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armFm\\n10_seed44\\adapter",
+  "n_ref_words": 36600,
+  "S": 2005,
+  "D": 1315,
+  "I": 788,
+  "wer_pct": 11.224043715846994,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.3064516129032258
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armFm\\n10_seed11\\adapter",
+  "n_ref_words": 36600,
+  "S": 2006,
+  "D": 1212,
+  "I": 710,
+  "wer_pct": 10.73224043715847,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.3
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\E0\\seed_11\\adapter",
+  "n_ref_words": 36600,
+  "S": 1696,
+  "D": 3441,
+  "I": 384,
+  "wer_pct": 15.084699453551913,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armFm\\n25_seed33\\adapter",
+  "n_ref_words": 36600,
+  "S": 2099,
+  "D": 894,
+  "I": 1957,
+  "wer_pct": 13.524590163934427,
+  "n_clips_hyp_gt_1p5x_ref": 4,
+  "max_clip_hyp_over_ref": 3.341880341880342
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armB\\n50_seed22\\adapter",
+  "n_ref_words": 36600,
+  "S": 1907,
+  "D": 1166,
+  "I": 711,
+  "wer_pct": 10.33879781420765,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.3064516129032258
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armB\\n10_seed33\\adapter",
+  "n_ref_words": 36600,
+  "S": 1998,
+  "D": 1801,
+  "I": 635,
+  "wer_pct": 12.114754098360656,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.3
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armC\\seed_55\\adapter",
+  "n_ref_words": 36600,
+  "S": 1704,
+  "D": 3777,
+  "I": 366,
+  "wer_pct": 15.975409836065573,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\E\\seed_55\\adapter",
+  "n_ref_words": 36600,
+  "S": 1706,
+  "D": 3409,
+  "I": 386,
+  "wer_pct": 15.030054644808743,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\D\\seed_33\\adapter",
+  "n_ref_words": 36600,
+  "S": 1667,
+  "D": 3434,
+  "I": 377,
+  "wer_pct": 14.967213114754099,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armF\\n25_seed33\\adapter",
+  "n_ref_words": 36600,
+  "S": 1939,
+  "D": 1216,
+  "I": 648,
+  "wer_pct": 10.390710382513662,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.3
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armFm\\n50_seed44\\adapter",
+  "n_ref_words": 36600,
+  "S": 2090,
+  "D": 1296,
+  "I": 1176,
+  "wer_pct": 12.46448087431694,
+  "n_clips_hyp_gt_1p5x_ref": 2,
+  "max_clip_hyp_over_ref": 2.174468085106383
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\D\\seed_44\\adapter",
+  "n_ref_words": 36600,
+  "S": 1696,
+  "D": 3437,
+  "I": 398,
+  "wer_pct": 15.112021857923498,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\E0\\seed_55\\adapter",
+  "n_ref_words": 36600,
+  "S": 1696,
+  "D": 3451,
+  "I": 376,
+  "wer_pct": 15.09016393442623,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armFm\\n10_seed55\\adapter",
+  "n_ref_words": 36600,
+  "S": 2113,
+  "D": 807,
+  "I": 1209,
+  "wer_pct": 11.281420765027322,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4507936507936507
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armB\\n10_seed11\\adapter",
+  "n_ref_words": 36600,
+  "S": 1968,
+  "D": 1488,
+  "I": 599,
+  "wer_pct": 11.079234972677595,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.3
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armB\\n50_seed33\\adapter",
+  "n_ref_words": 36600,
+  "S": 1936,
+  "D": 1103,
+  "I": 620,
+  "wer_pct": 9.997267759562842,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.3
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armB\\n25_seed22\\adapter",
+  "n_ref_words": 36600,
+  "S": 1962,
+  "D": 1085,
+  "I": 645,
+  "wer_pct": 10.087431693989071,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.3
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armF\\n50_seed22\\adapter",
+  "n_ref_words": 36600,
+  "S": 1863,
+  "D": 1301,
+  "I": 659,
+  "wer_pct": 10.44535519125683,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\C2\\seed_55\\adapter",
+  "n_ref_words": 36600,
+  "S": 1691,
+  "D": 3431,
+  "I": 387,
+  "wer_pct": 15.051912568306012,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armB\\n25_seed44\\adapter",
+  "n_ref_words": 36600,
+  "S": 1935,
+  "D": 1781,
+  "I": 733,
+  "wer_pct": 12.155737704918034,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.3148148148148149
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\C2\\seed_44\\adapter",
+  "n_ref_words": 36600,
+  "S": 1693,
+  "D": 3500,
+  "I": 731,
+  "wer_pct": 16.185792349726775,
+  "n_clips_hyp_gt_1p5x_ref": 1,
+  "max_clip_hyp_over_ref": 1.9673024523160763
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armFm\\n25_seed22\\adapter",
+  "n_ref_words": 36600,
+  "S": 2090,
+  "D": 1245,
+  "I": 718,
+  "wer_pct": 11.073770491803279,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.5
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armC\\seed_33\\adapter",
+  "n_ref_words": 36600,
+  "S": 1747,
+  "D": 3786,
+  "I": 370,
+  "wer_pct": 16.128415300546447,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armC\\seed_44\\adapter",
+  "n_ref_words": 36600,
+  "S": 1760,
+  "D": 3724,
+  "I": 394,
+  "wer_pct": 16.060109289617486,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\E\\seed_11\\adapter",
+  "n_ref_words": 36600,
+  "S": 1708,
+  "D": 3385,
+  "I": 384,
+  "wer_pct": 14.96448087431694,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armF\\n25_seed11\\adapter",
+  "n_ref_words": 36600,
+  "S": 1919,
+  "D": 1148,
+  "I": 782,
+  "wer_pct": 10.51639344262295,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\E\\seed_22\\adapter",
+  "n_ref_words": 36600,
+  "S": 1736,
+  "D": 3437,
+  "I": 697,
+  "wer_pct": 16.038251366120218,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4798206278026906
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armFm\\n25_seed44\\adapter",
+  "n_ref_words": 36600,
+  "S": 2071,
+  "D": 1287,
+  "I": 1415,
+  "wer_pct": 13.040983606557377,
+  "n_clips_hyp_gt_1p5x_ref": 2,
+  "max_clip_hyp_over_ref": 1.8982035928143712
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armB\\n100_seed33\\adapter",
+  "n_ref_words": 36600,
+  "S": 1919,
+  "D": 976,
+  "I": 640,
+  "wer_pct": 9.658469945355192,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.3
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armFm\\n50_seed11\\adapter",
+  "n_ref_words": 36600,
+  "S": 1998,
+  "D": 1114,
+  "I": 2286,
+  "wer_pct": 14.748633879781421,
+  "n_clips_hyp_gt_1p5x_ref": 3,
+  "max_clip_hyp_over_ref": 2.983651226158038
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armF\\n25_seed44\\adapter",
+  "n_ref_words": 36600,
+  "S": 1881,
+  "D": 1471,
+  "I": 1258,
+  "wer_pct": 12.595628415300547,
+  "n_clips_hyp_gt_1p5x_ref": 2,
+  "max_clip_hyp_over_ref": 1.7540983606557377
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armFm\\n50_seed33\\adapter",
+  "n_ref_words": 36600,
+  "S": 2074,
+  "D": 1006,
+  "I": 2495,
+  "wer_pct": 15.23224043715847,
+  "n_clips_hyp_gt_1p5x_ref": 5,
+  "max_clip_hyp_over_ref": 2.6324786324786325
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armB\\n50_seed11\\adapter",
+  "n_ref_words": 36600,
+  "S": 1940,
+  "D": 1061,
+  "I": 586,
+  "wer_pct": 9.800546448087431,
+  "n_clips_hyp_gt_1p5x_ref": 1,
+  "max_clip_hyp_over_ref": 1.6867469879518073
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armB\\n50_seed44\\adapter",
+  "n_ref_words": 36600,
+  "S": 1921,
+  "D": 1207,
+  "I": 688,
+  "wer_pct": 10.426229508196721,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.3
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armB\\n100_seed11\\adapter",
+  "n_ref_words": 36600,
+  "S": 1871,
+  "D": 1018,
+  "I": 810,
+  "wer_pct": 10.10655737704918,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4216867469879517
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\E0\\seed_44\\adapter",
+  "n_ref_words": 36600,
+  "S": 1688,
+  "D": 3471,
+  "I": 374,
+  "wer_pct": 15.117486338797814,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armF\\n25_seed22\\adapter",
+  "n_ref_words": 36600,
+  "S": 1881,
+  "D": 1105,
+  "I": 707,
+  "wer_pct": 10.09016393442623,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.3
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armC\\seed_11\\adapter",
+  "n_ref_words": 36600,
+  "S": 1720,
+  "D": 3773,
+  "I": 380,
+  "wer_pct": 16.046448087431695,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armF\\n10_seed55\\adapter",
+  "n_ref_words": 36600,
+  "S": 1990,
+  "D": 950,
+  "I": 945,
+  "wer_pct": 10.614754098360656,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4168937329700273
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armF\\n50_seed11\\adapter",
+  "n_ref_words": 36600,
+  "S": 1839,
+  "D": 1188,
+  "I": 881,
+  "wer_pct": 10.6775956284153,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4791666666666667
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armFm\\n10_seed22\\adapter",
+  "n_ref_words": 36600,
+  "S": 2032,
+  "D": 1255,
+  "I": 1956,
+  "wer_pct": 14.325136612021858,
+  "n_clips_hyp_gt_1p5x_ref": 3,
+  "max_clip_hyp_over_ref": 1.7234042553191489
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\E0\\seed_22\\adapter",
+  "n_ref_words": 36600,
+  "S": 1736,
+  "D": 3463,
+  "I": 696,
+  "wer_pct": 16.10655737704918,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4798206278026906
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\E\\seed_33\\adapter",
+  "n_ref_words": 36600,
+  "S": 1699,
+  "D": 3405,
+  "I": 381,
+  "wer_pct": 14.986338797814208,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armF\\n50_seed55\\adapter",
+  "n_ref_words": 36600,
+  "S": 1906,
+  "D": 858,
+  "I": 712,
+  "wer_pct": 9.497267759562842,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armF\\n10_seed22\\adapter",
+  "n_ref_words": 36600,
+  "S": 1900,
+  "D": 1436,
+  "I": 1278,
+  "wer_pct": 12.60655737704918,
+  "n_clips_hyp_gt_1p5x_ref": 1,
+  "max_clip_hyp_over_ref": 2.2163120567375887
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armFm\\n50_seed55\\adapter",
+  "n_ref_words": 36600,
+  "S": 2050,
+  "D": 807,
+  "I": 785,
+  "wer_pct": 9.950819672131148,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\C2\\seed_11\\adapter",
+  "n_ref_words": 36600,
+  "S": 1704,
+  "D": 3453,
+  "I": 753,
+  "wer_pct": 16.147540983606557,
+  "n_clips_hyp_gt_1p5x_ref": 1,
+  "max_clip_hyp_over_ref": 2.0
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armFm\\n50_seed22\\adapter",
+  "n_ref_words": 36600,
+  "S": 2028,
+  "D": 1017,
+  "I": 1353,
+  "wer_pct": 12.01639344262295,
+  "n_clips_hyp_gt_1p5x_ref": 2,
+  "max_clip_hyp_over_ref": 2.2117117117117115
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\C2\\seed_33\\adapter",
+  "n_ref_words": 36600,
+  "S": 1684,
+  "D": 3480,
+  "I": 741,
+  "wer_pct": 16.133879781420767,
+  "n_clips_hyp_gt_1p5x_ref": 1,
+  "max_clip_hyp_over_ref": 1.9727520435967303
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armB\\n100_seed44\\adapter",
+  "n_ref_words": 36600,
+  "S": 1836,
+  "D": 999,
+  "I": 632,
+  "wer_pct": 9.472677595628415,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armB\\n25_seed55\\adapter",
+  "n_ref_words": 36600,
+  "S": 2045,
+  "D": 899,
+  "I": 729,
+  "wer_pct": 10.03551912568306,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\C2\\seed_22\\adapter",
+  "n_ref_words": 36600,
+  "S": 1683,
+  "D": 3533,
+  "I": 712,
+  "wer_pct": 16.19672131147541,
+  "n_clips_hyp_gt_1p5x_ref": 1,
+  "max_clip_hyp_over_ref": 1.9237057220708447
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\D\\seed_55\\adapter",
+  "n_ref_words": 36600,
+  "S": 1691,
+  "D": 3411,
+  "I": 381,
+  "wer_pct": 14.980874316939891,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armB\\n100_seed22\\adapter",
+  "n_ref_words": 36600,
+  "S": 1890,
+  "D": 1021,
+  "I": 707,
+  "wer_pct": 9.885245901639344,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armC\\seed_22\\adapter",
+  "n_ref_words": 36600,
+  "S": 1703,
+  "D": 3742,
+  "I": 383,
+  "wer_pct": 15.923497267759563,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\D\\seed_11\\adapter",
+  "n_ref_words": 36600,
+  "S": 1693,
+  "D": 3405,
+  "I": 382,
+  "wer_pct": 14.972677595628415,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\E\\seed_44\\adapter",
+  "n_ref_words": 36600,
+  "S": 1739,
+  "D": 3426,
+  "I": 704,
+  "wer_pct": 16.03551912568306,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4798206278026906
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armB\\n10_seed44\\adapter",
+  "n_ref_words": 36600,
+  "S": 1960,
+  "D": 1906,
+  "I": 668,
+  "wer_pct": 12.387978142076502,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armFm\\n25_seed11\\adapter",
+  "n_ref_words": 36600,
+  "S": 2110,
+  "D": 1064,
+  "I": 2371,
+  "wer_pct": 15.150273224043715,
+  "n_clips_hyp_gt_1p5x_ref": 4,
+  "max_clip_hyp_over_ref": 1.9612403100775193
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\D\\seed_22\\adapter",
+  "n_ref_words": 36600,
+  "S": 1678,
+  "D": 3436,
+  "I": 400,
+  "wer_pct": 15.065573770491802,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.4
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armF\\n10_seed44\\adapter",
+  "n_ref_words": 36600,
+  "S": 1876,
+  "D": 1729,
+  "I": 814,
+  "wer_pct": 12.073770491803279,
+  "n_clips_hyp_gt_1p5x_ref": 0,
+  "max_clip_hyp_over_ref": 1.3
+ },
+ {
+  "adapter": "C:\\s2r\\repo\\checkpoints\\synth2real\\armB\\n25_seed33\\adapter",
+  "n_ref_words": 36600,
+  "S": 2045,
+  "D": 1094,
+  "I": 1018,
+  "wer_pct": 11.357923497267759,
+  "n_clips_hyp_gt_1p5x_ref": 1,
+  "max_clip_hyp_over_ref": 1.7423887587822013
+ }
+]
