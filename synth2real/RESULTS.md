@@ -12,7 +12,7 @@ Plan: locked 2026-12-08 (`PLAN.md`), with dated amendments in its section 13. Al
 **Answer from the sealed test partition (11 calls, 254 turns): no evidence that it can.**
 
 - **H1, real-only data efficiency: supported.** Test WER falls from 11.47% (10 clips) to 10.76%, 10.07% and 9.76% (100 clips), against 15.65% for the frozen model. B(100) minus B(10) is -1.70 pp, Holm-adjusted interval [-2.34, -1.03].
-- **H4, real plus matched synthetic beats real-only at 50 clips or fewer: not supported at any budget.** F(10), F(25) and F(50) minus B(N) are -0.10, -0.06 and +0.19 pp, each with an adjusted interval that includes zero. The common-speech non-inferiority condition holds at every budget, so adding synthetic speech did no measurable harm and no measurable good. This is the main question and the answer is a null.
+- **H4, real plus matched synthetic beats real-only at 50 clips or fewer: not supported at any budget.** F(10), F(25) and F(50) minus B(N) are -0.10, -0.06 and +0.19 pp, each with an adjusted interval that includes zero. The common-speech non-inferiority condition holds at every budget, so adding synthetic speech did no measurable harm and no measurable good. This is the main question and the answer is a null. A post-hoc sensitivity analysis that matched F's real-clip exposure to B's (see the Phase 4 section) did not rescue it: F_m minus B was +0.30, +1.90 and +2.82 pp at 10, 25 and 50 clips, so more synthetic exposure made things worse, not better. It is exploratory and does not change the headline.
 - **H3, classifier selection beats keeping all synthetic clips: not supported.** E minus E0 is +0.12 pp [-0.19, +0.74]. The classifier separates real from synthetic almost perfectly (out-of-fold AUROC 0.9998), so it ranked clips that all look clearly synthetic.
 - **H2, pause matching removes the naive-synthetic regression: supported on test, weakly, and it contradicted dev.** D minus C2 is -0.92 pp, adjusted interval [-3.19, -0.04], whose upper end is almost at zero. On dev the same contrast was +0.19 pp. C2 has one seed (55) far from its other four. The mechanism is not isolated: D also differs from C2 in being assembled from separately synthesised clause pieces. Treat H2 as suggestive, not established.
 - **Out-of-domain (24 medical-dictation clips):** no arm differs from frozen Whisper-small with an interval that excludes zero (B(100) +1.58, F(50) +2.11, D -1.44 pp; frozen 24.93%). Seed-to-seed spread is large (B(100) per-seed WER ranges from 22.08% to 34.23%).
@@ -241,3 +241,19 @@ H1 is supported: the Holm-adjusted interval excludes zero and the point estimate
 | D | 23.49% | 24.93% | -1.44 [-6.33, +3.84] |
 
 <!-- END PHASE4 -->
+
+<!-- BEGIN SENSITIVITY -->
+
+### H4 sensitivity analysis: F with real exposure matched to B (not confirmatory)
+
+Specified in `PLAN.md` section 13 (entry of 2026-12-10) before any run, after the test partition had been opened and analysed. It does not enter the Holm family of the primary tests, it does not change the primary table or the headline, and a result in either direction would not turn H4 into a supported hypothesis. Arm F_m(N): the same N real clips and the same synthetic corpus as F(N), 200 optimizer steps at effective batch 8, 50% real and 50% synthetic examples, so real exposure (800 examples) equals B(N) at 100 steps. Known confounds: total steps and synthetic exposure both double relative to F; the dev calibration found B at 200 steps worse than at 100 for N=50. Source: `results/sensitivity/analysis.json` (`scripts/analyze_sensitivity.py`).
+
+| N | F_m minus B, overall, pp | Unadjusted 95% interval | Holm k (3-test family) | Holm-adjusted interval | Common speech, F_m minus B, pp [95% CI] | Non-inferior (M = 1.0)? | F_m minus F, pp [95% CI] |
+|---:|---:|---|---:|---|---|---|---|
+| 10 | +0.30 | [-0.45, +1.26] | 1 | [-0.45, +1.26] | +0.13 [-0.59, +1.10] | no | +0.40 [-0.41, +1.21] |
+| 25 | +1.90 | [+0.52, +3.97] | 2 | [+0.42, +4.43] | +1.76 [+0.22, +4.08] | no | +1.96 [+0.59, +4.04] |
+| 50 | +2.82 | [+0.70, +5.35] | 3 | [+0.51, +5.91] | +2.11 [+0.44, +4.43] | no | +2.63 [+0.63, +4.99] |
+
+<!-- END SENSITIVITY -->
+
+Reading, stated plainly: matching real exposure did not help. F_m is worse than B at every budget, and the gap grows with N (the 25 and 50 intervals exclude zero on the positive side, i.e. F_m is worse; the Holm-adjusted intervals also exclude zero in that direction, so no Holm-significant benefit exists). Common-speech non-inferiority fails at all three budgets (at N=10 the point estimate is +0.13 pp but the upper bound exceeds 1.0 pp). The per-seed WERs are spread widely (for example F_m at N=50 ranges from 9.95% to 15.23% against B at 9.76% to 10.43%), and several F_m seeds sit near the frozen model's 15.65%. The cause has not been investigated; the amendment listed doubled total steps and doubled synthetic exposure as confounds, and this result cannot separate them. This is a sensitivity analysis on an open test partition, not a confirmatory result.
