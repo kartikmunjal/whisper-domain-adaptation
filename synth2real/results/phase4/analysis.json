@@ -1,0 +1,152 @@
+{
+  "M_pp": 1.0,
+  "holm_order": [
+    "H1",
+    "H2",
+    "H4_N50",
+    "H3",
+    "H4_N25",
+    "H4_N10"
+  ],
+  "tests": {
+    "H1": {
+      "estimate_pp": -1.7027322404371583,
+      "p_two_sided": 0.0,
+      "holm_k": 6,
+      "adj_ci_pp": [
+        -2.3442743563798922,
+        -1.028530835953332
+      ],
+      "excludes_zero_negative": true,
+      "n_clips": 254,
+      "n_calls": 11,
+      "holm_significant_negative": true,
+      "monotone_decreasing": true,
+      "H1_supported": true
+    },
+    "H2": {
+      "estimate_pp": -0.923497267759563,
+      "p_two_sided": 0.0006,
+      "holm_k": 5,
+      "adj_ci_pp": [
+        -3.188321521069538,
+        -0.036083818357690305
+      ],
+      "excludes_zero_negative": true,
+      "n_clips": 254,
+      "n_calls": 11,
+      "holm_significant_negative": true
+    },
+    "H4_N50": {
+      "estimate_pp": 0.19016393442622964,
+      "p_two_sided": 0.1686,
+      "holm_k": 4,
+      "adj_ci_pp": [
+        -0.11478746722523986,
+        0.580218229703531
+      ],
+      "excludes_zero_negative": false,
+      "n_clips": 254,
+      "n_calls": 11,
+      "holm_significant_negative": false,
+      "common_speech_diff_pp": 0.17447719828672237,
+      "common_speech_ci_pp": [
+        -0.1077316678786279,
+        0.5131915471676807
+      ],
+      "common_noninferior": true,
+      "H4_supported_at_N": false
+    },
+    "H3": {
+      "estimate_pp": 0.11912568306010968,
+      "p_two_sided": 0.6524,
+      "holm_k": 3,
+      "adj_ci_pp": [
+        -0.18778168608075937,
+        0.7416009807262492
+      ],
+      "excludes_zero_negative": false,
+      "n_clips": 254,
+      "n_calls": 11,
+      "holm_significant_negative": false
+    },
+    "H4_N25": {
+      "estimate_pp": -0.05792349726775976,
+      "p_two_sided": 0.6608,
+      "holm_k": 2,
+      "adj_ci_pp": [
+        -0.3719946417243897,
+        0.36280987728098957
+      ],
+      "excludes_zero_negative": false,
+      "n_clips": 254,
+      "n_calls": 11,
+      "holm_significant_negative": false,
+      "common_speech_diff_pp": -0.2122700932224741,
+      "common_speech_ci_pp": [
+        -0.40076847248579184,
+        -0.02936296739149105
+      ],
+      "common_noninferior": true,
+      "H4_supported_at_N": false
+    },
+    "H4_N10": {
+      "estimate_pp": -0.09617486338797726,
+      "p_two_sided": 0.6908,
+      "holm_k": 1,
+      "adj_ci_pp": [
+        -0.5619403679210899,
+        0.3943139437569866
+      ],
+      "excludes_zero_negative": false,
+      "n_clips": 254,
+      "n_calls": 11,
+      "holm_significant_negative": false,
+      "common_speech_diff_pp": -0.06865709246661568,
+      "common_speech_ci_pp": [
+        -0.5479134870633667,
+        0.42810084941608156
+      ],
+      "common_noninferior": true,
+      "H4_supported_at_N": false
+    },
+    "H1_flat_vs_A": false,
+    "H4_supported_overall": false
+  },
+  "b_curve": {
+    "10": {
+      "wer_pct": 11.466666666666665,
+      "minus_A_pp": -4.180874316939892,
+      "minus_A_ci_pp": [
+        -5.392067958173055,
+        -2.99082510853049
+      ]
+    },
+    "25": {
+      "wer_pct": 10.761202185792348,
+      "minus_A_pp": -4.886338797814208,
+      "minus_A_ci_pp": [
+        -6.377798834463653,
+        -3.3673006816898674
+      ]
+    },
+    "50": {
+      "wer_pct": 10.06502732240437,
+      "minus_A_pp": -5.582513661202186,
+      "minus_A_ci_pp": [
+        -7.042271784204998,
+        -4.186923598292923
+      ]
+    },
+    "100": {
+      "wer_pct": 9.76393442622951,
+      "minus_A_pp": -5.88360655737705,
+      "minus_A_ci_pp": [
+        -7.465008500618674,
+        -4.354736848613445
+      ]
+    }
+  },
+  "resamples": 10000,
+  "bootstrap_seed": 20261209
+}

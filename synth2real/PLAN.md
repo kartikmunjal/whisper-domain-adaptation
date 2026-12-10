@@ -191,6 +191,8 @@ It also scores saved predictions (`--predictions`, `--reference-predictions`), s
   5. Holm ordering: the six primary tests are ranked by two-sided bootstrap p-value (10,000 resamples over test calls), smallest first; ties broken by larger absolute estimate. Adjusted intervals use level 1 - 0.05/k as in section 7.
   6. Test evaluation set: all domain turns plus a seeded sample to 25 turns per call (same rule as dev), turns of 5 to 300 s.
 
+- 2026-12-10, after the six primary test reports exist and before the out-of-domain check is run: section 9 says "the best arm (by the section 7 rules)", which is ambiguous. Reading fixed now: the out-of-domain check is run on three arms, each five seeds against frozen Whisper-small: B(100) (lowest test overall WER), F(50) (the best real-plus-synthetic arm) and D (the best synthetic-only arm by test overall WER versus frozen). All three are reported whatever the outcome. Script: `scripts/run_ood.py`.
+
 ## 14. Threats to validity
 
 - Eleven test calls is a small number of clusters, so intervals will be wide and small effects will not be detectable. Section 7 reports intervals rather than only p-values for that reason.
