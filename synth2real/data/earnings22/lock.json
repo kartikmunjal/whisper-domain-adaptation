@@ -13,5 +13,27 @@
  "test_eval_clips": 418,
  "test_domain_clips": 50,
  "test_hours": 6.129,
- "dev_eval_clips": 100
+ "dev_eval_clips": 100,
+ "calls_qualifying_by_call_criteria": 34,
+ "calls_with_eligible_turns": 33,
+ "qualifying_call_without_eligible_turns": {
+  "call_id": "4483046",
+  "ticker": "TTDKY",
+  "assigned_partition": "test",
+  "reason": "reference has two speaker runs of 519 s and 665 s, both above the 300 s turn limit, so no eligible turn"
+ },
+ "audio_length_mismatch_over_2s": {
+  "4461799": {
+   "partition": "test",
+   "decoded_minus_metadata_s": -2.6
+  },
+  "4479741": {
+   "partition": "train_pool",
+   "decoded_minus_metadata_s": 4.9
+  },
+  "4483046": {
+   "partition": "test (no eligible turns)",
+   "decoded_minus_metadata_s": 6.2
+  }
+ }
 }
