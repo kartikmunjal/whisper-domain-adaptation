@@ -100,14 +100,14 @@ def main():
     if a.limit: df = df.head(a.limit)
     clips = [librosa.load(str(AUDIO / str(p).replace("\\", "/")), sr=SR, mono=True)[0] for p in df["path"]]
     ids = df["id"].astype(str).tolist()
-    OUT = OUT if a.manifest == "dev" else OUT.parent / f"v2_decoder_{a.manifest}"
-    OUT.mkdir(parents=True, exist_ok=True)
+    out_dir = OUT if a.manifest == "dev" else OUT.parent / f"v2_decoder_{a.manifest}"
+    out_dir.mkdir(parents=True, exist_ok=True)
     for name, pat in SYSTEMS.items():
         for s in ([0] if pat is None else SEEDS):
             adapter = None if pat is None else CK / pat.format(s=s) / "adapter"
             m = proc = None
             for d in a.decoders.split(","):
-                f = OUT / f"{d}__{name}__seed{s}{'__lim' if a.limit else ''}.json"
+                f = out_dir / f"{d}__{name}__seed{s}{'__lim' if a.limit else ''}.json"
                 if f.exists(): continue
                 if m is None: m, proc = load_model(adapter)
                 hyp = decode(d, m, proc, clips)
