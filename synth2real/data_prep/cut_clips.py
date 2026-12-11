@@ -22,9 +22,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 from build_turns import HF_DATASET, HF_REVISION, PER_CALL_CAP, SPLIT_SEED, TRAIN_CLIP_MAX_S, cap_turns
 
 
-def audio_path(call_id: str, audio_dir: str | None) -> str:
+def audio_path(call_id: str, audio_dir: str | None, ext: str = "wav") -> str:
     if audio_dir:
-        return str(Path(audio_dir) / f"{call_id}.wav")
+        return str(Path(audio_dir) / f"{call_id}.{ext}")
     from huggingface_hub import hf_hub_download
     return hf_hub_download(HF_DATASET, f"wav/{call_id}.wav", repo_type="dataset", revision=HF_REVISION)
 
@@ -38,6 +38,7 @@ def main() -> None:
                          "(5-300 s); short_all: every turn of <=30 s (training pool)")
     ap.add_argument("--name", required=True, help="output manifest name")
     ap.add_argument("--audio-dir", default=None)
+    ap.add_argument("--audio-ext", default="wav", help="source audio extension under --audio-dir (Earnings-22: mp3)")
     args = ap.parse_args()
     root = Path(args.data_dir)
     turns = pd.read_parquet(root / "turns.parquet")
@@ -58,7 +59,7 @@ def main() -> None:
     wav_dir.mkdir(parents=True, exist_ok=True)
     rows = []
     for call_id, part in turns.groupby("call_id", sort=True):
-        with sf.SoundFile(audio_path(call_id, args.audio_dir)) as src:
+        with sf.SoundFile(audio_path(call_id, args.audio_dir, args.audio_ext)) as src:
             sr = src.samplerate
             for r in part.to_dict("records"):
                 clip_id = hashlib.sha256(

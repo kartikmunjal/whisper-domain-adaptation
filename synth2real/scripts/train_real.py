@@ -28,8 +28,9 @@ def select_clips(manifest, n: int, seed: int):
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--pool", default=str(REPO / "synth2real/data/earnings21/train_pool_short_manifest.parquet"))
-    p.add_argument("--audio-root", default=str(REPO / "synth2real/data/earnings21"))
+    DD = os.environ.get("S2R_DATA_DIR", "data/earnings21")  # Earnings-22 replication sets S2R_DATA_DIR
+    p.add_argument("--pool", default=str(REPO / "synth2real" / DD / "train_pool_short_manifest.parquet"))
+    p.add_argument("--audio-root", default=str(REPO / "synth2real" / DD))
     p.add_argument("--config", default=str(REPO / "configs/financial_finetune.yaml"))
     p.add_argument("--n", type=int, required=True)
     p.add_argument("--seed", type=int, required=True)

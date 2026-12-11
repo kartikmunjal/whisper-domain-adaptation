@@ -16,7 +16,7 @@ arms. The repository's SNR and silence-ratio filters are NOT applied to D (they
 would remove exactly the realism being added); their pass rates are recorded.
 """
 from __future__ import annotations
-import argparse, asyncio, hashlib, json, re, sys
+import argparse, asyncio, hashlib, json, os, re, sys
 from pathlib import Path
 
 import numpy as np
@@ -31,7 +31,7 @@ SR = 16_000
 SEED = 20261209
 N_TRAIN, N_VAL = 294, 98   # K from results/phase0/armC_corpus_report.json
 MIN_PAUSE_FRAMES = 10      # 100 ms at a 10 ms hop
-OUT = HERE / "data/synthetic"
+OUT = HERE / os.environ.get("S2R_SYNTH_DIR", "data/synthetic")   # Earnings-22 replication sets S2R_SYNTH_DIR
 ALLOWED = re.compile(r"^[A-Za-z0-9 ,.'?!%$&:;/()\-\"]+$")
 
 
@@ -151,7 +151,7 @@ def main():
     import soundfile as sf, librosa
     from whisper_adapt.data.financial import ALL_VOICES
     ap = argparse.ArgumentParser()
-    ap.add_argument("--audio-root", default=str(HERE / "data/earnings21"))
+    ap.add_argument("--audio-root", default=str(HERE / os.environ.get("S2R_DATA_DIR", "data/earnings21")))
     a = ap.parse_args()
     root = Path(a.audio_root)
     OUT.mkdir(parents=True, exist_ok=True)

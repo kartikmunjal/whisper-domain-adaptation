@@ -5,7 +5,7 @@ statistics fitted on only the N real clips that F trains on (PLAN.md section 4,
 fairness rule, and section 13 amendment of 2026-12-09).
 """
 from __future__ import annotations
-import argparse, hashlib, json, sys
+import argparse, hashlib, json, os, sys
 from pathlib import Path
 import numpy as np, pandas as pd
 
@@ -18,7 +18,7 @@ from synth2real.slice_eval.features import descriptors_from_audio
 
 def build(n: int, seed: int) -> dict:
     import librosa, soundfile as sf
-    e21 = HERE / "data/earnings21"
+    e21 = HERE / os.environ.get("S2R_DATA_DIR", "data/earnings21")
     pool = pd.read_parquet(e21 / "train_pool_short_manifest.parquet")
     real = select_clips(pool, n, seed)
     stats = real_pause_stats(real, e21)
