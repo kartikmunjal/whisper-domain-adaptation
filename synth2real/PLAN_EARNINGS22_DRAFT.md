@@ -1,6 +1,6 @@
 # DRAFT: Earnings-22 replication of H2 and the matched-exposure H4
 
-Status: DRAFT, not locked, nothing run. Written 2026-12-10 for owner review. It is a proposal to append to section 13 of PLAN.md once approved. No Earnings-22 audio has been downloaded to the repo and no model has touched Earnings-22.
+Status: APPROVED by the owner 2026-12-10 (coverage 0.95, duplication flag 1.6, 40 adapters, transcripts-manifests-WER only); the binding amendment is PLAN.md section 13, entry "v2 preregistration". Nothing run. This file is the supporting scope. Written 2026-12-10 for owner review. It is a proposal to append to section 13 of PLAN.md once approved. No Earnings-22 audio has been downloaded to the repo and no model has touched Earnings-22.
 
 Every number below comes from `synth2real/results/earnings22_scoping/scope.json`, produced by `synth2real/data_prep/scope_earnings22.py` against `revdotcom/speech-datasets` at revision `c05ab6fd8b4b627d123c922a22a39e993dd37635`.
 
