@@ -362,8 +362,8 @@ Mean dev WER by system and decoder (%):
 
 This check did contain long-turn duplication: v1 flagged 6 clips, the two alternatives none. By the preregistered rule, **sil** is the locked decoder; it replaces v1 for the v2 results. Earnings-21 test arms are re-decoded below.
 
-### Step 4c, Earnings-21 test re-decoded with the locked decoder (sil): primary arms (INTERIM)
-Same adapters as v1, no retraining; `scripts/decode_test_locked.py`, `scripts/collect_redecode_errors.py`, `scripts/analyze_two_level.py --input results/v2_bootstrap_sil/per_seed_errors.json`, `scripts/compare_decoders_test.py`. Interim because F_m and C were still decoding when this was written; the F_m sensitivity and arm C are not reported here. The v1 results above are unchanged.
+### Step 4c, Earnings-21 test re-decoded with the locked decoder (sil): all arms, final
+Same adapters as v1, no retraining; `scripts/decode_test_locked.py`, `scripts/collect_redecode_errors.py`, `scripts/analyze_two_level.py --input results/v2_bootstrap_sil/per_seed_errors.json`, `scripts/compare_decoders_test.py`. All 76 decodes (16 systems, five seeds each, A once) are complete; this block replaces the interim version committed earlier. The primary contrasts did not change when F_m and C were added. The v1 results above are unchanged.
 
 System WER, v1 decoder against sil (mean over five seeds):
 
@@ -375,6 +375,7 @@ System WER, v1 decoder against sil (mean over five seeds):
 | B25      |      10.76 |       11.02 |      0.26 | 10.04-12.16     | 10.24-12.29      |                       0 |
 | B50      |      10.07 |       10.66 |      0.6  | 9.76-10.43      | 9.93-11.13       |                       1 |
 | C2       |      15.94 |       15.29 |     -0.66 | 15.05-16.20     | 15.25-15.34      |                       0 |
+| C        |      16.03 |       16.35 |      0.32 | 15.92-16.13     | 16.19-16.43      |                       0 |
 | D        |      15.02 |       15.26 |      0.24 | 14.97-15.11     | 15.21-15.33      |                       0 |
 | E0       |      15.29 |       15.27 |     -0.02 | 15.06-16.11     | 15.24-15.34      |                       0 |
 | E        |      15.41 |       15.32 |     -0.09 | 14.96-16.04     | 15.28-15.40      |                       0 |
@@ -383,6 +384,7 @@ System WER, v1 decoder against sil (mean over five seeds):
 | F50      |      10.26 |       11    |      0.74 | 9.50-10.68      | 9.73-11.47       |                       2 |
 | Fm10     |      11.77 |       10.88 |     -0.89 | 10.73-14.33     | 10.17-11.66      |                       0 |
 | Fm25     |      12.66 |       10.82 |     -1.85 | 10.53-15.15     | 10.10-11.60      |                       2 |
+| Fm50     |      12.88 |       10.83 |     -2.06 | 9.95-15.23      | 10.16-11.33      |                       4 |
 
 Primary contrasts with sil (call-only is the preregistered rule; two-level is reported next to it):
 
@@ -405,3 +407,15 @@ Reading, stated without changing any rule:
 - **H1** is supported by the call-only rule (adjusted [-2.63, -0.34]) and not by the two-level interval (adjusted [-3.49, +0.30]).
 - **H4 at N = 10**: F10 minus B10 is -0.94 pp, adjusted call-only [-1.51, -0.54], and the common-speech upper bound is -0.04 pp, so the preregistered rule would call H4 supported at N = 10 under sil. The two-level interval includes zero (adjusted [-2.51, +0.21]). At N = 25 and N = 50 H4 is not supported (-0.13, +0.34 pp), so H4 is not supported overall, as in v1.
 - **Why N = 10 moved**: sil does not change F10 much (11.27 against 11.37 under v1) but raises B10 from 11.47 to 12.21. Under sil, every B budget is 0.3 to 0.8 pp worse than under v1 (B10 +0.74, B25 +0.26, B50 +0.60, B100 +0.77), while the synthetic-only arms and the frozen model barely move. sil also flagged some B and F clips (B100 3, B10 2, B50 1, F50 2, F25 1). The H4 contrasts therefore depend on the decoder, and the N = 10 result is not robust to that choice.
+
+Sensitivity (F_m(N) minus B(N), matched exposure; not part of the Holm family):
+
+| test | est pp | call-only 95% CI | two-level 95% CI | call-only holm-adj CI | two-level holm-adj CI | common-speech upper (two-level) |
+|---|---:|---|---|---|---|---:|
+| Fm_N10 | -1.34 | [-1.86, -0.88] | [-2.49, -0.36] | [-2.00, -0.78] | [-2.83, -0.17] | -0.46 |
+| Fm_N25 | -0.20 | [-0.45, +0.06] | [-1.10, +0.74] | [-0.48, +0.10] | [-1.23, +0.90] | +0.67 |
+| Fm_N50 | +0.17 | [-0.31, +0.92] | [-0.53, +1.24] | [-0.31, +0.92] | [-0.53, +1.24] | +0.30 |
+
+- Under v1, F_m seed ranges were wide (Fm50 9.95 to 15.23). Under sil they are 10.16 to 11.33, so most of that spread was duplication. F_m(N = 10) beats B(N = 10) by 1.34 pp, and the two-level adjusted interval excludes zero. At N = 25 and N = 50 there is no difference.
+- Arm C (naive template synthetic) is 16.35 under sil against 16.03 under v1, and worse than frozen A (15.81) under both. It does not help.
+- sil flagged clips (hypothesis above 1.6 times reference words): Fm50 4, Fm25 2, B100 3, B10 2, F50 2, B50 1, F25 1, all others 0. sil is not free of duplication on these arms.
