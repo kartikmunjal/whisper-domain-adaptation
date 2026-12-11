@@ -337,3 +337,27 @@ Reading, without changing any v1 rule:
 - H2 no longer clears the preregistered rule under the two-level interval: adjusted [-3.51, +0.01], which includes zero at its upper end. The v1 call-only result, [-3.19, -0.04], was already marginal and mostly one clip; including seed variation removes it. H2 is therefore reported as: supported by the v1 rule, not supported once seed variation is included.
 - H3 and H4 stay not supported. The H4 common-speech upper bounds at N = 10 and 25 exceed M = 1.0 pp under the two-level interval, so non-inferiority would not hold there either.
 - The sensitivity contrast F_m minus B is positive (worse) at all three N, and the two-level intervals include zero at N = 10 and 25.
+
+### Step 4b, second dev check on long train-pool turns (amendment 2)
+100 turns above 30 s from the train-pool calls (never training examples; same calls as training clips). `results/v2_decoder_long_trainpool/selection.md`.
+
+Dev clips: 100. 16 systems per decoder (A, B100 x5, C2 x5, D x5). Flag: hypothesis words > 1.6 x reference words.
+
+| decoder | decodes | mean dev WER % | frozen A WER % | flagged clips (sum) | empty outputs | dropped by rule (i) |
+|---|---:|---:|---:|---:|---:|---|
+| seq | 16 | 12.63 | 14.19 | 0 | 0 | False |
+| sil | 16 | 12.41 | 13.94 | 0 | 0 | False |
+| v1 | 16 | 14.67 | 16.02 | 6 | 0 | False |
+
+Mean dev WER by system and decoder (%):
+
+| system   |   seq |   sil |    v1 |
+|:---------|------:|------:|------:|
+| A        | 14.19 | 13.94 | 16.02 |
+| B100     |  9.54 |  9.13 |  9.85 |
+| C2       | 14.09 | 13.92 | 16.84 |
+| D        | 13.94 | 13.87 | 17.05 |
+
+**Chosen by the rule: sil**
+
+This check did contain long-turn duplication: v1 flagged 6 clips, the two alternatives none. By the preregistered rule, **sil** is the locked decoder; it replaces v1 for the v2 results. Earnings-21 test arms are re-decoded below.
