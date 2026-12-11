@@ -49,9 +49,9 @@ def main() -> None:
         # PLAN.md section 13, v2 amendment 2: turns above 30 s that no adapter trained on
         turns = turns[(turns.duration_seconds > TRAIN_CLIP_MAX_S) & (turns.duration_seconds <= 300)
                       & (turns.n_words >= 8)]
-        turns = (turns.groupby("call_id", group_keys=False)
-                 .apply(lambda g: g.sample(frac=1.0, random_state=20261210).head(10))
-                 .sort_values(["call_id", "source_start_seconds"]).reset_index(drop=True))
+        turns = pd.concat([g.sample(frac=1.0, random_state=20261210).head(10)
+                           for _, g in turns.groupby("call_id", sort=True)])
+        turns = turns.sort_values(["call_id", "source_start_seconds"]).reset_index(drop=True)
     else:
         turns = cap_turns(turns, PER_CALL_CAP, SPLIT_SEED)
     wav_dir = root / "wav"
