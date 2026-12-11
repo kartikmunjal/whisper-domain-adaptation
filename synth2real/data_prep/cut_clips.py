@@ -33,7 +33,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", default="synth2real/data/earnings21")
     ap.add_argument("--partitions", nargs="+", required=True, help="e.g. train_pool dev")
-    ap.add_argument("--selection", choices=["eval_capped", "short_all"], required=True,
+    ap.add_argument("--selection", choices=["eval_capped", "short_all", "long_trainpool"], required=True,
                     help="eval_capped: all domain turns + seeded sample to PER_CALL_CAP per call "
                          "(5-300 s); short_all: every turn of <=30 s (training pool)")
     ap.add_argument("--name", required=True, help="output manifest name")
@@ -45,6 +45,13 @@ def main() -> None:
     if args.selection == "short_all":
         turns = turns[turns.duration_seconds <= TRAIN_CLIP_MAX_S].sort_values(
             ["call_id", "source_start_seconds"]).reset_index(drop=True)
+    elif args.selection == "long_trainpool":
+        # PLAN.md section 13, v2 amendment 2: turns above 30 s that no adapter trained on
+        turns = turns[(turns.duration_seconds > TRAIN_CLIP_MAX_S) & (turns.duration_seconds <= 300)
+                      & (turns.n_words >= 8)]
+        turns = (turns.groupby("call_id", group_keys=False)
+                 .apply(lambda g: g.sample(frac=1.0, random_state=20261210).head(10))
+                 .sort_values(["call_id", "source_start_seconds"]).reset_index(drop=True))
     else:
         turns = cap_turns(turns, PER_CALL_CAP, SPLIT_SEED)
     wav_dir = root / "wav"

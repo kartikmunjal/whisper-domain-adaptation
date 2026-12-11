@@ -94,11 +94,13 @@ def decode(decoder, m, proc, clips):
 def main():
     import librosa, pandas as pd
     ap = argparse.ArgumentParser(); ap.add_argument("--decoders", default="v1,seq,sil")
-    ap.add_argument("--limit", type=int, default=None); a = ap.parse_args()
-    df = pd.read_parquet(DEV)
+    ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--manifest", default="dev"); a = ap.parse_args()
+    df = pd.read_parquet(AUDIO / f"{a.manifest}_manifest.parquet" if a.manifest != "dev" else DEV)
     if a.limit: df = df.head(a.limit)
     clips = [librosa.load(str(AUDIO / str(p).replace("\\", "/")), sr=SR, mono=True)[0] for p in df["path"]]
     ids = df["id"].astype(str).tolist()
+    OUT = OUT if a.manifest == "dev" else OUT.parent / f"v2_decoder_{a.manifest}"
     OUT.mkdir(parents=True, exist_ok=True)
     for name, pat in SYSTEMS.items():
         for s in ([0] if pat is None else SEEDS):

@@ -3,15 +3,16 @@
 written there; nothing here was chosen after seeing results.
 Output: results/v2_decoder_dev/selection.json and selection.md
 """
-import json, sys
+import argparse, json, sys
 from pathlib import Path
 import numpy as np, pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from synth2real.slice_eval.wer import clip_errors, TRANSFORM
 
-D = ROOT / "synth2real/results/v2_decoder_dev"
-dev = pd.read_parquet(ROOT / "synth2real/data/earnings21/dev_manifest.parquet")
+ap = argparse.ArgumentParser(); ap.add_argument("--set", default="dev"); A = ap.parse_args()
+D = ROOT / ("synth2real/results/v2_decoder_dev" if A.set == "dev" else f"synth2real/results/v2_decoder_{A.set}")
+dev = pd.read_parquet(ROOT / f"synth2real/data/earnings21/{A.set}_manifest.parquet")
 ids = dev["id"].astype(str).tolist(); refs = dev["sentence"].astype(str).tolist()
 DEC = ["v1", "seq", "sil"]; PREF = ["sil", "seq", "v1"]  # tie-break order of rule (iv)
 FLAG = 1.6
