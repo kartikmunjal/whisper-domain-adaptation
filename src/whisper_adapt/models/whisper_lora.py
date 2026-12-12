@@ -46,6 +46,7 @@ class LoRAConfig:
 def build_whisper_lora(
     model_id: str = "openai/whisper-small",
     lora_cfg: Optional[LoRAConfig] = None,
+    revision: Optional[str] = None,
 ) -> WhisperForConditionalGeneration:
     """
     Load Whisper and attach LoRA adapters.
@@ -61,7 +62,7 @@ def build_whisper_lora(
     """
     lora_cfg = lora_cfg or LoRAConfig()
 
-    model = WhisperForConditionalGeneration.from_pretrained(model_id)
+    model = WhisperForConditionalGeneration.from_pretrained(model_id, revision=revision)
 
     # Freeze everything before attaching adapters
     for param in model.parameters():

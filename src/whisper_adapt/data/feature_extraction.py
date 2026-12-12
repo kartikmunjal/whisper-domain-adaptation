@@ -34,12 +34,13 @@ class WhisperFeatureExtractor:
     """
 
     model_id: str = "openai/whisper-small"
+    revision: Optional[str] = None
     language: str = "en"
     task: str = "transcribe"
     _processor: Optional[WhisperProcessor] = None
 
     def __post_init__(self) -> None:
-        self._processor = WhisperProcessor.from_pretrained(self.model_id)
+        self._processor = WhisperProcessor.from_pretrained(self.model_id, revision=self.revision)
         self._processor.tokenizer.set_prefix_tokens(
             language=self.language, task=self.task
         )

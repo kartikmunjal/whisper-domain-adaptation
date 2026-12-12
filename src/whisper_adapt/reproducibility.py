@@ -51,6 +51,7 @@ def collect_provenance(
     arguments: dict[str, Any],
     input_files: list[str | Path],
     seed: int | None,
+    base_model: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     repo = Path(repo_root).resolve()
     packages = {}
@@ -66,6 +67,7 @@ def collect_provenance(
         "git_commit": _git(repo, "rev-parse", "HEAD"),
         "git_dirty": bool(_git(repo, "status", "--porcelain")),
         "arguments": arguments,
+        "base_model": base_model,
         "seed": seed,
         "inputs": {
             str(Path(p)): sha256_file(p) for p in input_files if Path(p).is_file()
@@ -85,3 +87,14 @@ def collect_provenance(
 def stable_json_hash(payload: Any) -> str:
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
     return hashlib.sha256(encoded).hexdigest()
+
+
+def check_base_revision(model: Any, pinned: str | None) -> dict[str, Any]:
+    """Return {"pinned", "resolved"} for the loaded base model and raise if a pinned revision was not the one loaded.
+
+    `resolved` is the commit hash transformers recorded when it resolved the checkpoint (model.config._commit_hash).
+    """
+    resolved = getattr(getattr(model, "config", None), "_commit_hash", None)
+    if pinned and resolved != pinned:
+        raise RuntimeError(f"base model revision mismatch: pinned {pinned}, loaded {resolved}")
+    return {"pinned": pinned, "resolved": resolved}

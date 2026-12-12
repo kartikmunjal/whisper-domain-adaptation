@@ -18,6 +18,11 @@ DD = "synth2real/data/earnings22"; SYN = "synth2real/data/synthetic_e22"
 TEST = f"{DD}/test_manifest.parquet"
 
 
+def git_state():
+    g = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    return g("rev-parse", "HEAD"), bool(g("status", "--porcelain", "-uno"))
+
+
 def run(*cmd):
     if subprocess.run([str(c) for c in cmd], cwd=ROOT).returncode:
         raise SystemExit(f"failed: {cmd}")
@@ -70,12 +75,17 @@ def decode_all(decoder="sil"):
             if f.exists(): continue
             m, proc = dd.load_model(None if pat is None else CK / pat.format(s=s) / "adapter")
             hyp = dd.decode(decoder, m, proc, clips)
-            f.write_text(json.dumps({"decoder": decoder, "system": name, "seed": s, "predictions": dict(zip(ids, hyp))}), encoding="utf-8")
+            f.write_text(json.dumps({"decoder": decoder, "system": name, "seed": s, "git_commit": git_state()[0],
+                                     "base_model_revision": dd.PINNED_REVISION, "predictions": dict(zip(ids, hyp))}), encoding="utf-8")
             print("DONE", f.name, flush=True); del m
 
 
 def main():
     stage = sys.argv[1] if len(sys.argv) > 1 else "all"
+    commit, dirty = git_state()
+    if dirty:
+        raise SystemExit(f"refusing to run: tracked files differ from commit {commit}; run from a clean checkout")
+    print("RUN_COMMIT", commit, flush=True)
     RES.mkdir(parents=True, exist_ok=True)
     if stage in ("train", "all"):
         for s in SEEDS:

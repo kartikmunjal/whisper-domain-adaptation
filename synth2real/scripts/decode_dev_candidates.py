@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "src"))
 SR = 16000
 CK = ROOT / "checkpoints/synth2real"
 DEV = ROOT / "synth2real/data/earnings21/dev_manifest.parquet"
@@ -37,11 +37,23 @@ def segments_sil(x, win=30 * SR, tail=6 * SR, frame=SR // 50):
     return [x[a:b] for a, b in cuts if b > a]
 
 
+def _pinned():
+    import yaml
+    return yaml.safe_load(open(ROOT / "configs/financial_finetune.yaml"))["model"].get("revision")
+
+
+PINNED_REVISION = _pinned()
+
+
 def load_model(adapter):
     import torch
     from transformers import WhisperForConditionalGeneration, WhisperProcessor
-    proc = WhisperProcessor.from_pretrained("openai/whisper-small")
-    m = WhisperForConditionalGeneration.from_pretrained("openai/whisper-small")
+    import yaml
+    from whisper_adapt.reproducibility import check_base_revision
+    rev = PINNED_REVISION
+    proc = WhisperProcessor.from_pretrained("openai/whisper-small", revision=rev)
+    m = WhisperForConditionalGeneration.from_pretrained("openai/whisper-small", revision=rev)
+    check_base_revision(m, rev)
     if adapter:
         from peft import PeftModel
         m = PeftModel.from_pretrained(m, str(adapter)).merge_and_unload()
