@@ -49,12 +49,13 @@ def runs(mask):
 
 
 def real_pause_stats(pool_manifest: Path, audio_root: Path) -> dict:
-    lead, trail, inter, gaps, sil = [], [], [], [], []
+    lead, trail, inter, gaps, sil, ifrac = [], [], [], [], [], []
     df = pool_manifest if isinstance(pool_manifest, pd.DataFrame) else pd.read_parquet(pool_manifest)
     for p in df["path"]:
         a = load_audio(audio_root / str(p).replace("\\", "/"))
         lv = frame_levels_db(a); peak = lv.max(); silent = lv < peak - 40.0
         sil.append(float(silent.mean()))
+        ifrac.append(sum((e - s) for s, e in runs(silent) if s > 0 and e < len(lv) and e - s >= MIN_PAUSE_FRAMES) / len(lv))
         l0 = t0 = 0.0  # a clip with no edge silence contributes 0 (revision 1, PLAN.md section 13)
         for s, e in runs(silent):
             d = (e - s) * 0.01
@@ -67,7 +68,7 @@ def real_pause_stats(pool_manifest: Path, audio_root: Path) -> dict:
         lead.append(l0); trail.append(t0)
     return {"n_clips": len(df), "leading_s": lead, "trailing_s": trail, "interior_s": inter,
             "interior_gap_db": gaps, "median_gap_db": float(np.median(gaps)),
-            "silence_fraction": sil,
+            "silence_fraction": sil, "interior_fraction": ifrac,
             "interior_pauses_per_clip": len(inter) / len(df)}
 
 
@@ -125,7 +126,7 @@ def assemble_d(pieces_audio, stats, rng):
         t, _ = librosa.effects.trim(a, top_db=40)
         sp.append(t.astype(np.float32))
     speech = np.concatenate(sp)
-    peak_db = frame_levels_db(speech).max()
+    lv = frame_levels_db(speech); peak_db = lv.max()
     noise_db = peak_db - stats["median_gap_db"]
 
     def gap(sec):
@@ -133,7 +134,21 @@ def assemble_d(pieces_audio, stats, rng):
         x = rng.standard_normal(n).astype(np.float32)
         return x / (np.sqrt(np.mean(x ** 2)) + 1e-8) * (10 ** (noise_db / 20)) if n else x
     out = [gap(rng.choice(stats["leading_s"]))]
-    for i, t in enumerate(sp):
+    if os.environ.get("S2R_D_REVISION", "1") == "2":
+        # revision 2 (PLAN.md section 13, 2026-12-11): count the interior silence the TTS speech already has against the budget
+        n_gaps = len(sp) - 1
+        s_ins = 0.0
+        if n_gaps:
+            f = float(rng.choice(stats["interior_fraction"]))
+            s_int = sum(e - s for s, e in runs(lv < peak_db - 40.0) if s > 0 and e < len(lv) and e - s >= MIN_PAUSE_FRAMES) * 0.01
+            s_ins = max(0.0, (f * len(speech) / SR - s_int) / (1.0 - f))
+        draws = np.array([rng.choice(stats["interior_s"]) for _ in range(n_gaps)], float)
+        lens = draws * (s_ins / draws.sum()) if n_gaps and s_ins > 0 else np.zeros(n_gaps)
+        for i, t in enumerate(sp):
+            out.append(t)
+            out.append(gap(lens[i]) if i < n_gaps else gap(rng.choice(stats["trailing_s"])))
+    else:
+      for i, t in enumerate(sp):
         out.append(t)
         out.append(gap(rng.choice(stats["interior_s"])) if i < len(sp) - 1 else gap(rng.choice(stats["trailing_s"])))
     y = np.concatenate(out)
@@ -226,6 +241,10 @@ def main():
             "duration_median_s": float(tr.duration_sec.median()),
             "cliffs_delta_silence_vs_real": cliffs_delta(tr.silence_fraction, stats["silence_fraction"]),
             "repo_quality_pass_rate": float(tr.repo_quality_pass.mean())}
+    import subprocess
+    report["generator"] = {"d_revision": os.environ.get("S2R_D_REVISION", "1"),
+                           "git_commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True).stdout.strip(),
+                           "git_dirty": bool(subprocess.run(["git", "status", "--porcelain", "-uno"], cwd=REPO, capture_output=True, text=True).stdout.strip())}
     report["real_silence_fraction_median"] = float(np.median(stats["silence_fraction"]))
     report["matching_check"] = {"rule": "abs(Cliff's delta) of silence fraction, D train vs real train-pool, below 0.147",
                                 "value": report["arms"]["D"]["cliffs_delta_silence_vs_real"],
