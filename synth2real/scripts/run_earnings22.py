@@ -1,21 +1,19 @@
-"""Earnings-22 replication orchestrator (PLAN.md section 13, v2 item 7). Resumable.
+"""Earnings-22 replication, parts that do not depend on arm D (PLAN.md section 13, amendment of 2026-12-11 "Earnings-22 B-only").
+Resumable. Runs only from a clean checkout (tracked files equal to the recorded commit).
 
-Stages (each skips finished work):
-  train   B(N) N=10,25,50 x 5 seeds, 100 steps; C2 and D x 5 seeds (repo LoRA config, synthetic only);
-          F corpus per (N, seed) then F_m(N) x 5 seeds, 200 steps, 50% real / 50% synthetic.
-  decode  test partition with the locked decoder (sil), per-seed hypotheses for A, B, C2, D, F_m.
-Analysis is a separate script (scripts/analyze_earnings22.py). Test audio is not decoded in `train`.
-Set S2R_DATA_DIR=data/earnings22 and S2R_SYNTH_DIR=data/synthetic_e22 (this script sets them).
+  train   B(N), N = 10, 25, 50, 100, seeds 11 22 33 44 55, 100 steps each (20 adapters), repo LoRA config, pinned base-model revision.
+  decode  Earnings-22 test manifest with the locked decoder (sil): frozen A once, B(N) x 5 seeds each (21 decodes).
+Arms C2, D, E, F and F_m are not run: the D matching check failed twice (PLAN.md section 13).
+Analysis is scripts/analyze_earnings22.py. Test audio is not touched by `train`.
 """
-import os, subprocess, sys
+import json, os, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
-PY = sys.executable; SEEDS = [11, 22, 33, 44, 55]; NS = (10, 25, 50)
-os.environ["S2R_DATA_DIR"] = "data/earnings22"; os.environ["S2R_SYNTH_DIR"] = "data/synthetic_e22"
-os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8"); os.environ["PYTHONPATH"] = str(ROOT)
+PY = sys.executable; SEEDS = [11, 22, 33, 44, 55]; NS = (10, 25, 50, 100); STEPS = 100
+os.environ["S2R_DATA_DIR"] = "data/earnings22"
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8"); os.environ["PYTHONPATH"] = os.pathsep.join([str(ROOT), str(ROOT / "src")])
 CK = ROOT / "checkpoints/synth2real_e22"; RES = ROOT / "synth2real/results/earnings22"
-DD = "synth2real/data/earnings22"; SYN = "synth2real/data/synthetic_e22"
-TEST = f"{DD}/test_manifest.parquet"
+DD = "synth2real/data/earnings22"; TEST = f"{DD}/test_manifest.parquet"
 
 
 def git_state():
@@ -31,44 +29,19 @@ def run(*cmd):
 def train_b(n, s):
     out = CK / "armB" / f"n{n}_seed{s}"
     if not (out / "adapter").exists():
-        run(PY, "synth2real/scripts/train_real.py", "--n", n, "--seed", s, "--steps", 100, "--output-dir", out)
-
-
-def train_syn(arm, s):
-    out = CK / arm / f"seed_{s}"
-    if not (out / "adapter").exists():
-        run(PY, "scripts/run_finetune.py", "--config", "configs/financial_finetune.yaml",
-            "--train_manifest", f"{SYN}/{arm}/train_manifest.parquet", "--eval_manifest", f"{SYN}/{arm}/validation_manifest.parquet",
-            "--output_dir", out, "--seed", s)
-
-
-def train_fm(n, s):
-    out = CK / "armFm" / f"n{n}_seed{s}"
-    if (out / "adapter").exists():
-        return
-    f = ROOT / SYN / "F" / f"n{n}_seed{s}" / "synthetic_manifest.parquet"
-    if not f.exists():
-        run(PY, "synth2real/data_prep/build_f_corpus.py", "--n", n, "--seed", s)
-    run(PY, "synth2real/scripts/train_real.py", "--n", n, "--seed", s, "--steps", 200, "--output-dir", out,
-        "--synthetic-manifest", f, "--synthetic-share", 0.5)
-
-
-def adapters(kind, n=None):
-    return [CK / ({"B": "armB", "Fm": "armFm"}.get(kind, kind)) / (f"n{n}_seed{s}" if n else f"seed_{s}") / "adapter" for s in SEEDS]
+        run(PY, "synth2real/scripts/train_real.py", "--n", n, "--seed", s, "--steps", STEPS, "--output-dir", out)
 
 
 def decode_all(decoder="sil"):
-    """Locked decoder (PLAN.md section 13, 2026-12-11) on the Earnings-22 test manifest, all primary systems.
-    Writes results/earnings22/redecode_<decoder>/<system>__seed<s>.json ({id: hypothesis}). Resumable."""
-    import json, librosa, pandas as pd
-    sys.path.insert(0, str(ROOT / "synth2real/scripts")); sys.path.insert(0, str(ROOT))
+    """Writes results/earnings22/redecode_<decoder>/<system>__seed<s>.json ({id: hypothesis}) with commit and base-model revision."""
+    import librosa, pandas as pd
+    sys.path.insert(0, str(ROOT / "synth2real/scripts")); sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "src"))
     import decode_dev_candidates as dd
     dd.CK = CK
     df = pd.read_parquet(ROOT / TEST)
     clips = [librosa.load(str(ROOT / DD / str(p).replace("\\", "/")), sr=dd.SR, mono=True)[0] for p in df["path"]]
     ids = df["id"].astype(str).tolist(); out = RES / f"redecode_{decoder}"; out.mkdir(parents=True, exist_ok=True)
-    order = [("A", None)] + [(f"B{n}", f"armB/n{n}_seed{{s}}") for n in NS] + [("C2", "C2/seed_{s}"), ("D", "D/seed_{s}")] \
-        + [(f"Fm{n}", f"armFm/n{n}_seed{{s}}") for n in NS]
+    order = [("A", None)] + [(f"B{n}", f"armB/n{n}_seed{{s}}") for n in NS]
     for name, pat in order:
         for s in ([0] if pat is None else SEEDS):
             f = out / f"{name}__seed{s}.json"
@@ -90,12 +63,9 @@ def main():
     if stage in ("train", "all"):
         for s in SEEDS:
             for n in NS: train_b(n, s); print("TRAINED B", n, s, flush=True)
-            for arm in ("C2", "D"): train_syn(arm, s); print("TRAINED", arm, s, flush=True)
-            for n in NS: train_fm(n, s); print("TRAINED Fm", n, s, flush=True)
         print("TRAIN_DONE", flush=True)
     if stage in ("decode", "all"):
-        decode_all("sil")
-        print("DECODE_DONE", flush=True)
+        decode_all("sil"); print("DECODE_DONE", flush=True)
 
 
 if __name__ == "__main__":
