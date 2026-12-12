@@ -3,8 +3,7 @@
 Stages (each skips finished work):
   train   B(N) N=10,25,50 x 5 seeds, 100 steps; C2 and D x 5 seeds (repo LoRA config, synthetic only);
           F corpus per (N, seed) then F_m(N) x 5 seeds, 200 steps, 50% real / 50% synthetic.
-  decode  test partition with the locked decoder (v1 pipeline, 30 s / 5 s), reports for
-          H2 (D vs C2) and F_m(N) vs B(N), plus each system vs frozen A.
+  decode  test partition with the locked decoder (sil), per-seed hypotheses for A, B, C2, D, F_m.
 Analysis is a separate script (scripts/analyze_earnings22.py). Test audio is not decoded in `train`.
 Set S2R_DATA_DIR=data/earnings22 and S2R_SYNTH_DIR=data/synthetic_e22 (this script sets them).
 """
@@ -53,19 +52,26 @@ def adapters(kind, n=None):
     return [CK / ({"B": "armB", "Fm": "armFm"}.get(kind, kind)) / (f"n{n}_seed{s}" if n else f"seed_{s}") / "adapter" for s in SEEDS]
 
 
-def score(name, model, ref, label, ref_label):
-    out = RES / f"{name}.json"
-    if out.exists():
-        return
-    a = []
-    for ad in model: a += ["--adapter", ad]
-    r = ["--reference-model", "openai/whisper-small"]
-    for ad in (ref or []): r += ["--reference-adapter", ad]
-    run(PY, "-m", "synth2real.slice_eval", "--manifest", TEST, "--audio-root", DD,
-        "--config", "synth2real/configs/metrics_earnings22.yaml", "--model", "openai/whisper-small", *a, *r,
-        "--label", label, "--reference-label", ref_label,
-        "--cache-dir", "synth2real/.slice_eval_cache_e22", "--batch-size", "4", "--out", out)
-    print("SCORED", name, flush=True)
+def decode_all(decoder="sil"):
+    """Locked decoder (PLAN.md section 13, 2026-12-11) on the Earnings-22 test manifest, all primary systems.
+    Writes results/earnings22/redecode_<decoder>/<system>__seed<s>.json ({id: hypothesis}). Resumable."""
+    import json, librosa, pandas as pd
+    sys.path.insert(0, str(ROOT / "synth2real/scripts")); sys.path.insert(0, str(ROOT))
+    import decode_dev_candidates as dd
+    dd.CK = CK
+    df = pd.read_parquet(ROOT / TEST)
+    clips = [librosa.load(str(ROOT / DD / str(p).replace("\\", "/")), sr=dd.SR, mono=True)[0] for p in df["path"]]
+    ids = df["id"].astype(str).tolist(); out = RES / f"redecode_{decoder}"; out.mkdir(parents=True, exist_ok=True)
+    order = [("A", None)] + [(f"B{n}", f"armB/n{n}_seed{{s}}") for n in NS] + [("C2", "C2/seed_{s}"), ("D", "D/seed_{s}")] \
+        + [(f"Fm{n}", f"armFm/n{n}_seed{{s}}") for n in NS]
+    for name, pat in order:
+        for s in ([0] if pat is None else SEEDS):
+            f = out / f"{name}__seed{s}.json"
+            if f.exists(): continue
+            m, proc = dd.load_model(None if pat is None else CK / pat.format(s=s) / "adapter")
+            hyp = dd.decode(decoder, m, proc, clips)
+            f.write_text(json.dumps({"decoder": decoder, "system": name, "seed": s, "predictions": dict(zip(ids, hyp))}), encoding="utf-8")
+            print("DONE", f.name, flush=True); del m
 
 
 def main():
@@ -78,10 +84,7 @@ def main():
             for n in NS: train_fm(n, s); print("TRAINED Fm", n, s, flush=True)
         print("TRAIN_DONE", flush=True)
     if stage in ("decode", "all"):
-        score("H2_D_vs_C2", adapters("D"), adapters("C2"), "D", "C2")
-        for n in NS: score(f"H4m_Fm{n}_vs_B{n}", adapters("Fm", n), adapters("B", n), f"Fm{n}", f"B{n}")
-        for name, ad in [("C2", adapters("C2")), ("D", adapters("D"))] + [(f"B{n}", adapters("B", n)) for n in NS] + [(f"Fm{n}", adapters("Fm", n)) for n in NS]:
-            score(f"{name}_vs_A", ad, None, name, "A frozen")
+        decode_all("sil")
         print("DECODE_DONE", flush=True)
 
 
