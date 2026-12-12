@@ -1,5 +1,7 @@
 # Real Earnings-21 financial adaptation result
 
+> **Superseded in part (2026-12-10).** The common-slice figure below (22.34% for every seed, +6.91 pp) rests on one clip (`a7d792884020a012`, 2 of 20 words from all five adapters), and the overall interval resamples trials only, not calls. With calls resampled the overall difference is +0.92 pp [-2.46, +4.37] on these 20 clips. See [synth2real/RESULTS.md](../../../synth2real/RESULTS.md) and `synth2real/PLAN.md` section 2. The table is kept unchanged.
+
 | Split | Baseline WER | Adapted mean WER (95% trial CI) | Paired ΔWER (95% trial CI) | N_trials |
 |---|---:|---:|---:|---:|
 | Overall | 10.55% | 11.47% (10.84–11.84%) | +0.92 pp (+0.28–+1.30 pp) | 5 |

@@ -1,0 +1,240 @@
+[
+ {
+  "call_id": "4420696",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4420696.mp3",
+  "bytes": 14225810,
+  "sha256": "dc87791a57e111c886e93432bd12429febfe025147d1b48742df860da666f006",
+  "retrieved_utc": "2026-12-11T14:38:57.980190Z"
+ },
+ {
+  "call_id": "4423872",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4423872.mp3",
+  "bytes": 13127186,
+  "sha256": "4c5bb39b40e28b02a32ace1235cc4c425dbbbae4e5137aee8a792f5505a65532",
+  "retrieved_utc": "2026-12-11T14:38:59.401147Z"
+ },
+ {
+  "call_id": "4449269",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4449269.mp3",
+  "bytes": 10574401,
+  "sha256": "e8b818c3f4050402b9a38db2cd3145e55fcdefab4f1e6e6882fc9d09ca56fe8a",
+  "retrieved_utc": "2026-12-11T14:39:00.747752Z"
+ },
+ {
+  "call_id": "4453085",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4453085.mp3",
+  "bytes": 14345522,
+  "sha256": "7d7c8763c299037f88ed62c90020f87048ea76e946a578cf14c15054e75d90ca",
+  "retrieved_utc": "2026-12-11T14:39:02.153017Z"
+ },
+ {
+  "call_id": "4461799",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4461799.mp3",
+  "bytes": 18345650,
+  "sha256": "14fe4cd7e7e64a8e540909871969afd80dea63357b43315a1d3647afff5818f4",
+  "retrieved_utc": "2026-12-11T14:39:03.781880Z"
+ },
+ {
+  "call_id": "4462231",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4462231.mp3",
+  "bytes": 9923090,
+  "sha256": "e27dcf6ad47b5be4e9a3bf7b552c9878539c6d891ff1d43f4ef2f266acda4418",
+  "retrieved_utc": "2026-12-11T14:39:05.030484Z"
+ },
+ {
+  "call_id": "4466399",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4466399.mp3",
+  "bytes": 48288655,
+  "sha256": "fc4f6aba4235502f3905bf7d7a3989df396e2eb08be24a27cf15844948805346",
+  "retrieved_utc": "2026-12-11T14:39:07.331007Z"
+ },
+ {
+  "call_id": "4469088",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4469088.mp3",
+  "bytes": 37073441,
+  "sha256": "00f8b88596f5c68ab0cb42b75620a3865231ed36b41a3e20dcdbbd5eac3d69bd",
+  "retrieved_utc": "2026-12-11T14:39:09.411906Z"
+ },
+ {
+  "call_id": "4469184",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4469184.mp3",
+  "bytes": 14209778,
+  "sha256": "fe0e95d0d626c7f56aff35a23d6d640b854eec13d9da4cdef7572c8a6525fe3b",
+  "retrieved_utc": "2026-12-11T14:39:10.744406Z"
+ },
+ {
+  "call_id": "4469528",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4469528.mp3",
+  "bytes": 6687314,
+  "sha256": "698a5bb540373d1c9f6d422eb2323a05d5400827a6547d03eaecd61c797fe4c0",
+  "retrieved_utc": "2026-12-11T14:39:11.983746Z"
+ },
+ {
+  "call_id": "4469836",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4469836.mp3",
+  "bytes": 14955970,
+  "sha256": "071ace0e353212ab9ef617af8f72ebcc55061e11805a07954e00d371f6a29e90",
+  "retrieved_utc": "2026-12-11T14:39:13.362491Z"
+ },
+ {
+  "call_id": "4470253",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4470253.mp3",
+  "bytes": 15280655,
+  "sha256": "bb1cd244e2b001dc06320bdcc551097e58249e89b3da7361628e32f0f909c3ed",
+  "retrieved_utc": "2026-12-11T14:39:14.744006Z"
+ },
+ {
+  "call_id": "4470684",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4470684.mp3",
+  "bytes": 18786552,
+  "sha256": "f5430fbfaf1ae69534811f759c9bd937aef1dd4acfc56c5237886bbb22cec442",
+  "retrieved_utc": "2026-12-11T14:39:16.164838Z"
+ },
+ {
+  "call_id": "4471586",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4471586.mp3",
+  "bytes": 5039858,
+  "sha256": "7bec6ad96978f5d170861fa1e30b12aec06fc65698046bdf4c6acfde8aae8018",
+  "retrieved_utc": "2026-12-11T14:39:17.206661Z"
+ },
+ {
+  "call_id": "4472895",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4472895.mp3",
+  "bytes": 5961618,
+  "sha256": "a6f4281096273cf5eb76e64883a694dcb003a5b83c7b260f8ea3322298fe837b",
+  "retrieved_utc": "2026-12-11T14:39:18.327280Z"
+ },
+ {
+  "call_id": "4473837",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4473837.mp3",
+  "bytes": 114209325,
+  "sha256": "a0c90dd5351aadeca2a3c7fe9d6fc39598cde6f8738974eab9416c951e83d3d4",
+  "retrieved_utc": "2026-12-11T14:39:22.743087Z"
+ },
+ {
+  "call_id": "4474506",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4474506.mp3",
+  "bytes": 15905042,
+  "sha256": "0790a0c8b01ce7a37fe9432279958ee1faa6588618ad52affaf525fb1d0abec5",
+  "retrieved_utc": "2026-12-11T14:39:24.305682Z"
+ },
+ {
+  "call_id": "4474955",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4474955.mp3",
+  "bytes": 3500210,
+  "sha256": "ecd77a140c0bb2b179fa6804b0aa6211daa5ec3e0450839f3257012b0379541c",
+  "retrieved_utc": "2026-12-11T14:39:25.357380Z"
+ },
+ {
+  "call_id": "4479741",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4479741.mp3",
+  "bytes": 14679896,
+  "sha256": "205b158f9d2b9feb914276161357fb4ea41d729a954950215160bc3e4d934670",
+  "retrieved_utc": "2026-12-11T14:39:26.975646Z"
+ },
+ {
+  "call_id": "4481221",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4481221.mp3",
+  "bytes": 4947744,
+  "sha256": "626a68edf1fcedf944b512c3ea8022854e714bbc07de0b7a6e5a6033e40266c0",
+  "retrieved_utc": "2026-12-11T14:39:28.232833Z"
+ },
+ {
+  "call_id": "4481904",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4481904.mp3",
+  "bytes": 14673842,
+  "sha256": "85f2c762ee3090107b292393b32d604f5790b30a9ee553c24ae45f696ad999a0",
+  "retrieved_utc": "2026-12-11T14:39:29.609558Z"
+ },
+ {
+  "call_id": "4482249",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4482249.mp3",
+  "bytes": 41809963,
+  "sha256": "5e92132c89ea87eded6092a3b7b08f571ab39981efa5301e8ffe9f861fb92421",
+  "retrieved_utc": "2026-12-11T14:39:31.830070Z"
+ },
+ {
+  "call_id": "4482311",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4482311.mp3",
+  "bytes": 20972277,
+  "sha256": "3ff0445fb072660e4e3f86c105c42ad181beeeb524a6a82c9bd9ba902fe7e6b8",
+  "retrieved_utc": "2026-12-11T14:39:33.447165Z"
+ },
+ {
+  "call_id": "4482383",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4482383.mp3",
+  "bytes": 13890098,
+  "sha256": "6f8790a1954a6aa3d624fe28685060f3df547ab97247caf69dcd5d55d95c7a0d",
+  "retrieved_utc": "2026-12-11T14:39:34.812486Z"
+ },
+ {
+  "call_id": "4483046",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4483046.mp3",
+  "bytes": 8313238,
+  "sha256": "bf054831dce1a70acf6992f45375fc7bef6d1602b9a7bb181d81da1ba9f6233d",
+  "retrieved_utc": "2026-12-11T14:39:36.003854Z"
+ },
+ {
+  "call_id": "4483296",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4483296.mp3",
+  "bytes": 17126258,
+  "sha256": "665c03f92fb3df98e47a48e3bbe54c118c15f1a0e229ba2e64f2751ea565b5ab",
+  "retrieved_utc": "2026-12-11T14:39:37.470237Z"
+ },
+ {
+  "call_id": "4483623",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4483623.mp3",
+  "bytes": 6746930,
+  "sha256": "f355c449d8e41368bf122c352c5d96253ad757e7ea39efb7b6ccaf07f2e3dfb3",
+  "retrieved_utc": "2026-12-11T14:39:38.608531Z"
+ },
+ {
+  "call_id": "4483633",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4483633.mp3",
+  "bytes": 14390289,
+  "sha256": "ada188ee3499a6302d169b1560846faf83b80832994d819c770fb12045986599",
+  "retrieved_utc": "2026-12-11T14:39:40.029084Z"
+ },
+ {
+  "call_id": "4483668",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4483668.mp3",
+  "bytes": 11131841,
+  "sha256": "2b83926a1e30c73fae05982bb84189369d2a7c3b1dfdf022879b32bdf7e1c1c6",
+  "retrieved_utc": "2026-12-11T14:39:41.285875Z"
+ },
+ {
+  "call_id": "4483680",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4483680.mp3",
+  "bytes": 16138610,
+  "sha256": "9a928b1018c52a125d6d68e93b88f404d9003c08f4389939e59bbd4b328a53f4",
+  "retrieved_utc": "2026-12-11T14:39:42.841356Z"
+ },
+ {
+  "call_id": "4483937",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4483937.mp3",
+  "bytes": 14615378,
+  "sha256": "9ef797a272a5fa074a25b3838dde9b9ca2c9aff0d831655efc46a49412244ca7",
+  "retrieved_utc": "2026-12-11T14:39:44.209886Z"
+ },
+ {
+  "call_id": "4484146",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4484146.mp3",
+  "bytes": 16615250,
+  "sha256": "7c5bb54fc921a56220ffbb2bc3fe00ded3c970ac561c77bee1875a00413574e1",
+  "retrieved_utc": "2026-12-11T14:39:45.730529Z"
+ },
+ {
+  "call_id": "4485192",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4485192.mp3",
+  "bytes": 14770322,
+  "sha256": "352f8f84b0f86005017dcfa331d187a25c355b4d9e1a2ab4837ef41d3fcff585",
+  "retrieved_utc": "2026-12-11T14:39:47.179351Z"
+ },
+ {
+  "call_id": "4485244",
+  "url": "https://media.githubusercontent.com/media/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/media/4485244.mp3",
+  "bytes": 14755730,
+  "sha256": "6323307debf695d16f3ae8454830ac9affea9cd80cb86adfef19a81c4827362e",
+  "retrieved_utc": "2026-12-11T14:39:48.516476Z"
+ }
+]

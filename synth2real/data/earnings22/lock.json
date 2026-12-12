@@ -1,0 +1,39 @@
+{
+ "manifest_fingerprints": {
+  "train_pool_short": "d557052e85d319d618d80b169b1f5cb71a079cf5fae3dbee8e050cc0008025f2",
+  "dev": "a09b130fc13c32b3cf48026efaaee405e24e1526e460d83216d686e4cdbfb718",
+  "test": "ec8b849f25006fcca9f60300bd980bd8906e52863ea9e6fad7be8f78bc4a7779"
+ },
+ "manifest_sha256": {
+  "train_pool_short": "7ddb4e0953987a6e702e9b897bc09a055136508527645d85688159810beeacd4",
+  "dev": "c24db29ca915f2da06998dee4e4336294b16a0171d9c3de5f40fe0153a0b459a",
+  "test": "576a20ac919000d0f430b8a008e8164721bef076aabd47c43bab3ff9f65c0abf"
+ },
+ "turns_parquet_sha256": "7dcd184813a776e5641a82a9886170c98e2e0b01a61a20fb4a27623f3e86d568",
+ "test_eval_clips": 418,
+ "test_domain_clips": 50,
+ "test_hours": 6.129,
+ "dev_eval_clips": 100,
+ "calls_qualifying_by_call_criteria": 34,
+ "calls_with_eligible_turns": 33,
+ "qualifying_call_without_eligible_turns": {
+  "call_id": "4483046",
+  "ticker": "TTDKY",
+  "assigned_partition": "test",
+  "reason": "reference has two speaker runs of 519 s and 665 s, both above the 300 s turn limit, so no eligible turn"
+ },
+ "audio_length_mismatch_over_2s": {
+  "4461799": {
+   "partition": "test",
+   "decoded_minus_metadata_s": -2.6
+  },
+  "4479741": {
+   "partition": "train_pool",
+   "decoded_minus_metadata_s": 4.9
+  },
+  "4483046": {
+   "partition": "test (no eligible turns)",
+   "decoded_minus_metadata_s": 6.2
+  }
+ }
+}

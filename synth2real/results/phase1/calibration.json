@@ -1,0 +1,12 @@
+{
+  "grid_dev_overall_wer": {
+    "50": 0.16304116016208148,
+    "100": 0.12945190872254211,
+    "200": 0.1400085306035402,
+    "400": 0.14672638089144807
+  },
+  "chosen_steps": 100,
+  "rule": "lowest dev overall WER, ties to the smaller step count",
+  "n": 50,
+  "seed": 11
+}

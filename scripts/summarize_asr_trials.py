@@ -30,6 +30,7 @@ def main() -> None:
     parser.add_argument("--markdown-output", required=True)
     parser.add_argument("--title", required=True)
     parser.add_argument("--caveat", default=None)
+    parser.add_argument("--note", default=None, help="Optional banner line (e.g. a supersession note) placed under the title")
     parser.add_argument("--bootstrap-resamples", type=int, default=10_000)
     args = parser.parse_args()
     baseline = json.loads(Path(args.baseline).read_text())
@@ -106,6 +107,7 @@ def main() -> None:
     labels = {"overall": "Overall", "domain_terms": "Domain", "common_terms": "Common"}
     lines = [
         f"# {args.title}", "",
+        *([args.note, ""] if args.note else []),
         "| Split | Baseline WER | Adapted mean WER (95% trial CI) | Paired ΔWER (95% trial CI) | N_trials |",
         "|---|---:|---:|---:|---:|",
     ]

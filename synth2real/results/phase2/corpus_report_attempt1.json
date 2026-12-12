@@ -1,0 +1,54 @@
+{
+  "seed": 20261209,
+  "n_candidates": 529,
+  "n_passing_both": 527,
+  "n_train": 294,
+  "n_validation": 98,
+  "real_median_gap_db": 51.36845983279923,
+  "real_interior_pauses_per_clip": 5.375,
+  "sentence_set_sha256": "ef0bea60ee7c3aafd6d6cb008a6260eda02f7562c4ff586f4a53f73f012c17d5",
+  "tts_voices": {
+    "train": [
+      "en-US-GuyNeural",
+      "en-US-ChristopherNeural",
+      "en-US-JennyNeural",
+      "en-US-AriaNeural",
+      "en-GB-RyanNeural",
+      "en-GB-ThomasNeural",
+      "en-GB-SoniaNeural",
+      "en-GB-LibbyNeural"
+    ],
+    "validation": [
+      "en-AU-WilliamNeural",
+      "en-AU-NatashaNeural"
+    ]
+  },
+  "arms": {
+    "C2": {
+      "silence_fraction_median": 0.23618742368742368,
+      "silence_fraction_iqr": [
+        0.20071588240287486,
+        0.2863046044864227
+      ],
+      "duration_median_s": 6.564,
+      "cliffs_delta_silence_vs_real": 0.6619110607205845,
+      "repo_quality_pass_rate": 0.9965986394557823
+    },
+    "D": {
+      "silence_fraction_median": 0.14540897698792435,
+      "silence_fraction_iqr": [
+        0.10258847616262065,
+        0.20793764483534685
+      ],
+      "duration_median_s": 6.227,
+      "cliffs_delta_silence_vs_real": 0.15975371630133534,
+      "repo_quality_pass_rate": 0.9693877551020408
+    }
+  },
+  "real_silence_fraction_median": 0.12215376428791286,
+  "matching_check": {
+    "rule": "abs(Cliff's delta) of silence fraction, D train vs real train-pool, below 0.147",
+    "value": 0.15975371630133534,
+    "passes": false
+  }
+}

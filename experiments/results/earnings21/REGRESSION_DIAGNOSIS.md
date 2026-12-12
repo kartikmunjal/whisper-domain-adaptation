@@ -1,5 +1,7 @@
 # Synthetic-to-real ASR regression diagnosis
 
+> **Superseded in part (2026-12-10).** A later call-clustered study ([synth2real/RESULTS.md](../../../synth2real/RESULTS.md)) found that the naive-synthetic regression is small (+0.78 pp overall on 15 calls) and is not specific to silence: it appears in every silence, speaking-rate and SNR band. The silence-fraction mismatch below remains a correct description of these 20 clips and the synthetic manifest, but it is an association, not a demonstrated cause. The history is kept unchanged.
+
 All acoustic values are computed per clip. Mean differences use 10,000 paired-independent bootstrap resamples; effect size is Cliff's delta (real versus synthetic).
 
 | Metric | Synthetic mean | Real mean | Real−synthetic 95% CI | Cliff's δ |

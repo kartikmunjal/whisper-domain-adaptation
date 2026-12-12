@@ -23,6 +23,11 @@ Domain change is inconclusive, while the common-control slice exposes a stable
 regression. Figures, intervals, and per-seed predictions live in the generated
 artifacts rather than being hand-entered here.
 
+> **Superseded in part (2026-12-10).** The "stable regression" in the common-control slice rests on one
+> clip, and the paired interval above resamples trials, not calls. A later call-clustered study
+> ([synth2real/RESULTS.md](synth2real/RESULTS.md)) puts the naive-synthetic regression at +0.78 pp overall on 15 calls
+> and finds it is not specific to silence. The text above is kept as the record of what was reported then.
+
 The preregistered [synthetic-to-real diagnosis](experiments/results/earnings21/REGRESSION_DIAGNOSIS.md)
 finds a large silence-fraction mismatch (Cliff's delta -0.510) after correcting
 an invalid silence-floor SNR estimator. That correction reduced the SNR effect
@@ -33,6 +38,12 @@ trial interval crosses zero), while common-control WER worsened by 0.53 points.
 The [ablation report](experiments/results/earnings21_augmented/comparison.md)
 therefore rejects augmentation as an improvement rather than selecting it.
 
+> **Superseded in part (2026-12-10).** The silence-fraction mismatch is a correct description of those 20 clips and
+> the synthetic manifest, but the later study ([synth2real/RESULTS.md](synth2real/RESULTS.md)) shows the regression
+> appears in every silence, speaking-rate and SNR band, so silence is an association here, not a demonstrated cause.
+> Pause-matched synthetic speech (arm D) beat its naive-text control by a small, fragile margin on the sealed test
+> partition that the dev partition did not show, and adding synthetic speech to real clips did not help; see that file.
+
 The previous medical, rank, data-scaling, synthetic-mixture, prefix-tuning, and
 catastrophic-forgetting numbers were not accompanied by sufficient primary run
 artifacts and are not treated as verified. The completed replacement medical
@@ -41,6 +52,17 @@ study uses synthetic train/validation data and 24 evaluation-only English Corti
 adapters average 29.80% (95% trial-bootstrap CI 28.89–30.73%), a regression of
 4.87 points (3.99–5.87). This negative result is retained rather than selected
 away.
+
+### synth2real (2026-12-11): can matched synthetic speech help a small real-data adapter?
+
+A preregistered study on 26 aligned Earnings-21 calls (11 sealed test calls, five seeds per system). **Headline: a null
+result.** Real-only data efficiency holds (WER 11.47% at 10 real clips down to 9.76% at 100, against 15.65% frozen), but
+adding pause-matched synthetic speech to 10, 25 or 50 real clips did not beat the real clips alone (differences -0.10,
+-0.06 and +0.19 pp, intervals include zero), and a post-hoc matched-exposure check made it worse. Classifier selection of
+synthetic clips did nothing, and pause matching beat its naive-text control only weakly and not on dev. This also
+supersedes the silence-fraction diagnosis and "stable common-slice regression" above (the regression is small and not
+specific to silence). Plan, amendments, tables and limits: [synth2real/RESULTS.md](synth2real/RESULTS.md) and
+[synth2real/PLAN.md](synth2real/PLAN.md).
 
 ## Locked follow-on studies
 
@@ -221,6 +243,7 @@ src/whisper_adapt/data/     Medical, financial, and curation bridges
 src/whisper_adapt/models/   Whisper LoRA implementation
 src/whisper_adapt/evaluation/ WER, OOV, and uncertainty calculations
 tests/                      Unit and leakage-control tests
+synth2real/                 Preregistered synthetic-to-real study: plan, evaluator, data prep, results, tests
 continuous_codec/           Locked continuous-baseline protocol and configuration
 latency_benchmark/          Locked timing protocol and configuration
 RESEARCH_PLAN.md            Locked confirmatory protocol

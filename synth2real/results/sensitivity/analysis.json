@@ -1,0 +1,86 @@
+{
+  "label": "sensitivity analysis, not confirmatory",
+  "M_pp": 1.0,
+  "holm_order": [
+    50,
+    25,
+    10
+  ],
+  "tests": {
+    "N50": {
+      "Fm_minus_B_pp": 2.8174863387978144,
+      "unadjusted_95_ci_pp": [
+        0.7037363553926379,
+        5.353155198666405
+      ],
+      "p_two_sided": 0.0,
+      "holm_k": 3,
+      "holm_adjusted_ci_pp": [
+        0.5055794513345365,
+        5.914199502372652
+      ],
+      "holm_significant_negative": false,
+      "common_speech_diff_pp": 2.114512471655329,
+      "common_speech_ci_pp": [
+        0.4359026397144876,
+        4.426423505072272
+      ],
+      "common_noninferior": false,
+      "Fm_minus_F_pp": 2.6273224043715833,
+      "Fm_minus_F_ci_pp": [
+        0.6300437151130845,
+        4.989657003875552
+      ]
+    },
+    "N25": {
+      "Fm_minus_B_pp": 1.9021857923497274,
+      "unadjusted_95_ci_pp": [
+        0.5232473874807664,
+        3.966325795557466
+      ],
+      "p_two_sided": 0.0,
+      "holm_k": 2,
+      "holm_adjusted_ci_pp": [
+        0.4232323656833765,
+        4.425924378142505
+      ],
+      "holm_significant_negative": false,
+      "common_speech_diff_pp": 1.7561098513479467,
+      "common_speech_ci_pp": [
+        0.21684650467494737,
+        4.084585899423197
+      ],
+      "common_noninferior": false,
+      "Fm_minus_F_pp": 1.960109289617487,
+      "Fm_minus_F_ci_pp": [
+        0.5863222973800726,
+        4.044162200790594
+      ]
+    },
+    "N10": {
+      "Fm_minus_B_pp": 0.30218579234972726,
+      "unadjusted_95_ci_pp": [
+        -0.44631646459491425,
+        1.2641657357348612
+      ],
+      "p_two_sided": 0.5148,
+      "holm_k": 1,
+      "holm_adjusted_ci_pp": [
+        -0.44631646459491425,
+        1.2641657357348612
+      ],
+      "holm_significant_negative": false,
+      "common_speech_diff_pp": 0.13479465860418227,
+      "common_speech_ci_pp": [
+        -0.5901748901836082,
+        1.0973716003086975
+      ],
+      "common_noninferior": false,
+      "Fm_minus_F_pp": 0.39836065573770446,
+      "Fm_minus_F_ci_pp": [
+        -0.40694064914040906,
+        1.205756721805931
+      ]
+    }
+  }
+}

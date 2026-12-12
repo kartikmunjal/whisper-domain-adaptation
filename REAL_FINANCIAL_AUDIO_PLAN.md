@@ -88,3 +88,10 @@ where domain membership requires at least one term from the already-committed
 `configs/financial_terms.txt`. This rule uses official reference text only, is
 applied identically across calls, and never uses an ASR hypothesis or WER. The
 vocabulary hash and matched terms are recorded in the generated manifest.
+
+## Note, 2026-12-10: Amendment 1 diagnosis superseded in part
+
+Appended after the fact; the amendments above are unchanged. The silence-fraction finding (Cliff's delta -0.510) and the
+"stable common-slice regression" of the 20-clip study were re-examined in `synth2real/` with call-clustered statistics on
+more calls. The common-slice figure rests on one clip, and the regression is small and not specific to silence. See
+`synth2real/RESULTS.md` and `synth2real/PLAN.md` section 2.
