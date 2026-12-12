@@ -419,3 +419,57 @@ Sensitivity (F_m(N) minus B(N), matched exposure; not part of the Holm family):
 - Under v1, F_m seed ranges were wide (Fm50 9.95 to 15.23). Under sil they are 10.16 to 11.33, so most of that spread was duplication. F_m(N = 10) beats B(N = 10) by 1.34 pp, and the two-level adjusted interval excludes zero. At N = 25 and N = 50 there is no difference.
 - Arm C (naive template synthetic) is 16.35 under sil against 16.03 under v1, and worse than frozen A (15.81) under both. It does not help.
 - sil flagged clips (hypothesis above 1.6 times reference words): Fm50 4, Fm25 2, B100 3, B10 2, F50 2, B50 1, F25 1, all others 0. sil is not free of duplication on these arms.
+
+
+### Step 4d, clarifications and a post hoc sensitivity analysis (2026-12-11, owner decisions 1 and 2)
+
+**Which contrast is H1.** H1 is WER(B at 100) minus WER(B at 10), as in PLAN.md section 2 and `primary["H1"] = ("B100", "B10")` in `scripts/analyze_two_level.py`. The label "H1 (F vs B, N=100 contrast)" used in the 2026-12-11 status report was wrong. It is not an F-versus-B contrast. The H1 rows in this file carry the correct definition and were not changed. Under sil the B means fall at every step (12.21, 11.02, 10.66, 10.54), so the monotonicity part of the H1 rule is met.
+
+**Each B arm against frozen A (descriptive, unadjusted 95% intervals, not part of the Holm family).** Negative means better than A.
+
+Under sil (A = 15.81):
+
+| arm | est pp | call-only 95% CI | two-level 95% CI |
+|---|---:|---|---|
+| B10 | -3.60 | [-4.88, -2.31] | [-5.06, -2.03] |
+| B25 | -4.79 | [-6.19, -3.37] | [-6.31, -3.27] |
+| B50 | -5.15 | [-6.60, -3.68] | [-6.63, -3.63] |
+| B100 | -5.27 | [-7.01, -3.44] | [-7.05, -3.38] |
+
+Under v1 (A = 15.65), for comparison:
+
+| arm | est pp | call-only 95% CI | two-level 95% CI |
+|---|---:|---|---|
+| B10 | -4.18 | [-5.39, -3.00] | [-5.58, -2.90] |
+| B25 | -4.89 | [-6.40, -3.40] | [-6.58, -3.15] |
+| B50 | -5.58 | [-7.04, -4.20] | [-7.06, -4.16] |
+| B100 | -5.88 | [-7.47, -4.36] | [-7.46, -4.34] |
+
+The H1 flatness check (B(100) minus A excludes zero) is met under both decoders. Under sil every B arm is 0.1 to 0.6 pp less improved over A than under v1 (B10 0.58, B25 0.10, B50 0.43, B100 0.61).
+
+**Post hoc sensitivity: drop flagged clips.** Not preregistered. Every clip whose sil hypothesis has more than 1.6 times the reference words in ANY system or seed was dropped from ALL arms (4 clips: 538d5a997c1f5c47, cdcdc6b34c0bf300, 546120d96d389017, 167ec703caa608a7; 250 of 254 analysed). Same bootstrap, seeds and Holm family. Primary results above are unchanged; this is reported next to them. `scripts/analyze_two_level.py --drop-flagged-from results/v2_redecode_sil --out results/v2_bootstrap_sil_dropflagged`.
+
+| test | est pp | call-only Holm-adj CI | two-level Holm-adj CI | common-speech upper (two-level) |
+|---|---:|---|---|---:|
+| H1 | -1.83 | [-2.45, -1.20] | [-2.97, -0.88] |  |
+| H2 | -0.03 | [-0.34, +0.27] | [-0.35, +0.28] |  |
+| H3 | +0.05 | [-0.02, +0.12] | [-0.06, +0.17] |  |
+| H4_N10 | -0.72 | [-0.89, -0.52] | [-1.72, +0.23] | -0.01 |
+| H4_N25 | -0.22 | [-0.44, -0.01] | [-1.14, +0.60] | +0.51 |
+| H4_N50 | +0.21 | [-0.03, +0.49] | [-0.59, +1.20] | +1.06 |
+
+Sensitivity (F_m(N) minus B(N)):
+
+| test | est pp | call-only Holm-adj CI | two-level Holm-adj CI | common-speech upper (two-level) |
+|---|---:|---|---|---:|
+| Fm_N10 | -1.18 | [-1.53, -0.77] | [-2.16, -0.27] | -0.43 |
+| Fm_N25 | -0.42 | [-0.68, -0.20] | [-1.38, +0.59] | +0.42 |
+| Fm_N50 | -0.21 | [-0.45, +0.03] | [-0.69, +0.28] | +0.31 |
+
+Reading, post hoc:
+- **H4 at N = 10 survives the drop under the call-only rule**: -0.72 pp, adjusted [-0.89, -0.52], common-speech upper -0.01 pp. The estimate is smaller than with all clips (-0.94). The two-level adjusted interval still includes zero ([-1.72, +0.23]).
+- **H4 at N = 25** becomes call-only significant after the drop (-0.22, adjusted [-0.44, -0.01]) and stays non-significant two-level. N = 50 stays null (+0.21). H4 therefore is not a clean N = 10 only result under this sensitivity, and it is not supported by the two-level rule at any N.
+- **H1** is two-level significant after the drop (adjusted [-2.97, -0.88]). With the 4 clips in, its two-level adjusted interval included zero, so the two-level H1 result depends on those clips.
+- **H2 and H3** are unchanged (null).
+- **F_m at N = 10** stays two-level significant (-1.18 pp, adjusted [-2.16, -0.27]); N = 25 is call-only significant only; N = 50 is null.
+- Only 4 of 254 clips are dropped, yet the H1 and H4 intervals move noticeably. I have not examined why beyond the flag itself.
