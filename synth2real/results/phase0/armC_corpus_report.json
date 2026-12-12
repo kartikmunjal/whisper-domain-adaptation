@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "generator": "scripts/prepare_financial_research_data.py",
+  "n_samples": 490,
+  "split_counts": {
+    "test": 98,
+    "train": 294,
+    "validation": 98
+  },
+  "voice_assignments": {
+    "train": [
+      "en-US-GuyNeural",
+      "en-US-ChristopherNeural",
+      "en-US-JennyNeural",
+      "en-US-AriaNeural",
+      "en-GB-RyanNeural",
+      "en-GB-ThomasNeural",
+      "en-GB-SoniaNeural",
+      "en-GB-LibbyNeural"
+    ],
+    "validation": [
+      "en-AU-WilliamNeural",
+      "en-AU-NatashaNeural"
+    ],
+    "test": [
+      "en-IN-PrabhatNeural",
+      "en-IN-NeerjaNeural"
+    ]
+  },
+  "template_assignments": {
+    "train": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "validation": [
+      6,
+      7
+    ],
+    "test": [
+      8,
+      9
+    ]
+  },
+  "tts_only_external_validity_warning": "All audio is Edge-TTS. Results are optimistic and do not establish performance on real earnings-call audio."
+}

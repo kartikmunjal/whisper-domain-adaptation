@@ -1,0 +1,19 @@
+# Metric config for the Earnings-21 experiments. Paths are relative to this file.
+id_column: id
+audio_column: path
+text_column: sentence
+cluster_column: call_id
+domain_vocab: financial_terms.txt   # sha256 27678f14...b3cc3ba, copied from ../configs
+bootstrap:
+  resamples: 10000
+  seed: 20261208
+  ci: 0.95
+min_clips_flag: 20      # display flag only
+min_clusters_flag: 8
+slices:
+  # quantile bands are computed on the manifest being evaluated. The
+  # confirmatory runs replace these with fixed edges taken from the
+  # train-pool distribution (see PLAN.md section 6).
+  - {name: silence_fraction, feature: silence_fraction, bins: {method: quantile, n: 3}}
+  - {name: speaking_rate,    feature: speaking_rate_wps, bins: {method: quantile, n: 3}}
+  - {name: snr_band,         feature: heuristic_snr_db,  bins: {method: quantile, n: 3}}

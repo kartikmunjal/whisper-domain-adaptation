@@ -20,9 +20,18 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e .
-          pip install pytest
+          pip install pytest cmudict  # cmudict: used by tests/test_codec_tts.py (phoneme tokenizer)
 
       - name: Run tests
         # Skip TestBuildWhisperLora — those tests download the whisper-small checkpoint
         # (~460 MB). Run locally with `pytest tests/ -v` after `pip install -e .`.
-        run: pytest tests/ -v --tb=short -k "not BuildWhisper"
+        # `python -m pytest` puts the repository root on sys.path so that
+        # `from scripts.<module> import ...` in the tests resolves.
+        run: python -m pytest tests/ -v --tb=short -k "not BuildWhisper"
+
+      - name: Run synth2real tests
+        if: ${{ !cancelled() }}
+        # librosa, soundfile, jiwer, pandas and pyyaml come from `pip install -e .`.
+        # The one test that imports transformers' tokenizer path is skipped when
+        # transformers is absent; here it is installed, so it runs.
+        run: python -m pytest synth2real/tests -v --tb=short

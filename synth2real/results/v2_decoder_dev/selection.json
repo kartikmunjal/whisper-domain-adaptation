@@ -1,0 +1,61 @@
+{
+ "rule": "PLAN.md section 13, 2026-12-10, v2 item 2",
+ "n_dev_clips": 83,
+ "flag_ratio": 1.6,
+ "summary": [
+  {
+   "decoder": "seq",
+   "n": 16,
+   "mean_wer": 15.233,
+   "flagged": 15,
+   "empty": 0,
+   "A_wer": 15.92,
+   "rule_i_dropped": false
+  },
+  {
+   "decoder": "sil",
+   "n": 16,
+   "mean_wer": 15.557,
+   "flagged": 15,
+   "empty": 0,
+   "A_wer": 16.368,
+   "rule_i_dropped": false
+  },
+  {
+   "decoder": "v1",
+   "n": 16,
+   "mean_wer": 14.562,
+   "flagged": 11,
+   "empty": 0,
+   "A_wer": 15.547,
+   "rule_i_dropped": false
+  }
+ ],
+ "chosen": "v1",
+ "per_system_mean_wer": [
+  {
+   "system": "A",
+   "seq": 15.92,
+   "sil": 16.37,
+   "v1": 15.55
+  },
+  {
+   "system": "B100",
+   "seq": 13.31,
+   "sil": 13.22,
+   "v1": 12.34
+  },
+  {
+   "system": "C2",
+   "seq": 16.08,
+   "sil": 16.74,
+   "v1": 15.52
+  },
+  {
+   "system": "D",
+   "seq": 16.17,
+   "sil": 16.55,
+   "v1": 15.63
+  }
+ ]
+}

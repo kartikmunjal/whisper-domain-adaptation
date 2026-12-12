@@ -1,0 +1,6 @@
+data/earnings21/_source_cache/
+data/**/wav/
+data/synthetic/**/*.wav
+.slice_eval_cache/
+checkpoints/
+runs/

@@ -1,0 +1,46 @@
+{
+  "seed": 20261210,
+  "features": [
+    "silence_fraction",
+    "active_snr_db",
+    "spectral_centroid_hz",
+    "spectral_tilt_db",
+    "voiced_fraction",
+    "rms_dbfs",
+    "pitch_median_hz",
+    "pitch_range_semitones"
+  ],
+  "oof_auroc_real_vs_D": 0.9998267825648778,
+  "standardised_coefficients_full_fit": {
+    "silence_fraction": 0.18918709594750943,
+    "active_snr_db": 0.5794942031823319,
+    "spectral_centroid_hz": -2.3877703621535136,
+    "spectral_tilt_db": -3.4380039935995703,
+    "voiced_fraction": -1.443202223748966,
+    "rms_dbfs": 0.29104913648627295,
+    "pitch_median_hz": 0.7021612968388117,
+    "pitch_range_semitones": -0.4261718259705069
+  },
+  "keep_share": 0.5,
+  "arms": {
+    "D": {
+      "n": 294,
+      "silence_fraction_median": 0.13378995433789953,
+      "duration_median_s": 5.976,
+      "p_real_median": 0.006562936822432078
+    },
+    "E": {
+      "n": 147,
+      "silence_fraction_median": 0.13716814159292035,
+      "duration_median_s": 5.568,
+      "p_real_median": 0.019992245364118973
+    },
+    "E0": {
+      "n": 147,
+      "silence_fraction_median": 0.13259668508287292,
+      "duration_median_s": 6.156,
+      "p_real_median": 0.0060225571711214464
+    }
+  },
+  "e_e0_overlap": 70
+}
