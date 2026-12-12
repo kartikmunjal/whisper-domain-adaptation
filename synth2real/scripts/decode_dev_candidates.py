@@ -100,7 +100,46 @@ def decode(decoder, m, proc, clips):
             segs = segments_sil(c)
             out.append(" ".join(t.strip() for t in gen_short(m, proc, segs)))
         return out
+    if decoder == "silfb":
+        out = []
+        for c in clips:
+            segs = segments_sil(c)
+            out.append(" ".join(t.strip() for t in gen_short_fallback(m, proc, segs)))
+        return out
     raise ValueError(decoder)
+
+
+FB_STATS = {"segments": 0, "triggered": 0, "exhausted": 0}
+FB_SEED, FB_RATIO, FB_TEMPS = 20261212, 2.4, (0.2, 0.4, 0.6, 0.8, 1.0)
+
+
+def compression_ratio(text):
+    import zlib
+    b = text.encode("utf-8")
+    return len(b) / max(len(zlib.compress(b)), 1)
+
+
+def gen_short_fallback(m, proc, arrays, bs=8):
+    """EXPLORATORY (PLAN.md section 13, 2026-12-12): locked greedy decode, then Whisper's compression-ratio fallback per segment."""
+    import torch
+    texts = gen_short(m, proc, arrays, bs)
+    for i, txt in enumerate(texts):
+        FB_STATS["segments"] += 1
+        if compression_ratio(txt) <= FB_RATIO:
+            continue
+        FB_STATS["triggered"] += 1
+        f = proc.feature_extractor([arrays[i]], sampling_rate=SR, return_tensors="pt").input_features.half().cuda()
+        for T in FB_TEMPS:
+            torch.manual_seed(FB_SEED)
+            with torch.no_grad():
+                ids = m.generate(f, language="en", task="transcribe", do_sample=True, temperature=T)
+            cand = proc.batch_decode(ids, skip_special_tokens=True)[0]
+            texts[i] = cand
+            if compression_ratio(cand) <= FB_RATIO:
+                break
+        else:
+            FB_STATS["exhausted"] += 1
+    return texts
 
 
 def main():
