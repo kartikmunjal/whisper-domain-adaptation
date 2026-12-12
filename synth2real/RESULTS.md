@@ -5,6 +5,8 @@ section is prose written after the numbers existed and quotes them from those bl
 
 Plan: locked 2026-12-08 (`PLAN.md`), with dated amendments in its section 13. All phases have run.
 
+**v2 (2026-12-10 to 2026-12-12):** the final v2 summary, with every part labelled confirmatory, post hoc or exploratory, is the last section of this file ("v2 final summary"). The v1 summary below is the v1 record and is unchanged.
+
 ## Summary
 
 **Question.** With a little real in-domain speech, can synthetic speech matched to real recordings make a Whisper-small LoRA adapter beat one trained on the real clips alone, on unseen calls?
@@ -665,3 +667,59 @@ Reading, exploratory:
 - **On Earnings-21 the guard barely acts** (10 of 12516 segments triggered, none exhausted), and H1 is -1.79 pp against -1.67 pp confirmatory, with no change in the verdict. The Earnings-21 v2 conclusions are therefore not sensitive to this guard.
 - **Frozen A is never triggered** on either corpus, so A's decode is identical to the confirmatory one and the guard changes only the adapted arms' decodes.
 - **What this does and does not show.** The guard is one fixed rule, applied once, not selected among alternatives, and it uses sampling (temperatures up to 1.0), so its output for a triggered segment is one seeded sample. The Earnings-22 gain is large (B(100) WER 17.82% to 13.78%). I did not investigate why the adapted models loop on Earnings-22 and rarely on Earnings-21 beyond the descriptions in part a; the duration mismatch and the short disfluent references are associations, not shown causes. It does not show that the adapters are better than the confirmatory numbers say for any reason other than decoding.
+
+
+## v2 final summary (written 2026-12-12)
+
+This section summarises the v2 work. It quotes numbers from the v2 blocks above (Steps 4 to 9), which cite the artifacts under `results/`. Nothing in the v1 record or in Steps 4 to 8 was changed to write it. Each part carries one label:
+
+- **Confirmatory:** the rule and the analysis were written in `PLAN.md` before the result existed.
+- **Post hoc:** computed after seeing results, reported next to the confirmatory numbers and never in place of them.
+- **Exploratory:** planned in a dated note before it ran, but not a preregistered test.
+
+| Part | Label | Verdict |
+|---|---|---|
+| Earnings-21, v1 decoder (v1 record) | confirmatory | H1 supported; H2 supported by the v1 rule, mostly one clip; H3 and H4 not supported |
+| Earnings-21, locked sil decoder, call-only rule | confirmatory (v2 preregistration) | H1 supported; H2 gone; H3 null; H4 supported at N = 10 only, not overall; decoder-dependent |
+| Earnings-21, two-level intervals | confirmatory, reported next to call-only | H1 and H4 at N = 10 do not clear it under sil |
+| Earnings-21, drop 4 flagged clips | post hoc | H4 at N = 10 survives call-only; H1 two-level becomes significant |
+| Earnings-22, arm D matching check | confirmatory (stop rule) | failed twice (0.359, then 0.309; limit 0.147); H2 and H4 replications not run |
+| Earnings-22, B-only replication (E22-H1) | confirmatory | not supported |
+| Earnings-22, compression-ratio guard | exploratory | verdict reverses on Earnings-22; barely acts on Earnings-21 |
+| Cause of the decode looping | not established | see the last part of this section |
+
+### Earnings-21 v1 (confirmatory, unchanged)
+The question: can synthetic speech matched to real recordings make a Whisper-small LoRA adapter beat one trained on the real clips alone, on unseen calls. On the sealed test partition (11 calls, 254 turns), with the v1 decoder (30 s chunks, 5 s stride): H1 supported (B(100) minus B(10) -1.70 pp, adjusted [-2.34, -1.03]); H2 supported by the preregistered rule but mostly one clip (-0.92 pp, adjusted [-3.19, -0.04]); H3 not supported (+0.12 pp); H4 not supported at any budget (F minus B -0.10, -0.06 and +0.19 pp at N = 10, 25, 50). The v1 sections above are the record. Including seed variation (two-level, Step 5) keeps H1 significant (adjusted [-2.98, -0.62]) and removes H2 (adjusted [-3.51, +0.01]).
+
+### Earnings-21 v2 with the locked sil decoder (confirmatory, v2 amendments)
+- **Why the decoder changed.** The chunked v1 decoder sometimes emits a long turn twice. Candidate decoders were compared on dev by a rule written before looking; the first dev set held no long turns and selected v1, so a second dev check on long train-pool turns was added by amendment. On those turns v1 flagged 6 clips above 1.6 times reference length and the sequential and silence-segmented decoders flagged none, so the silence-segmented decoder (sil) was locked. All 76 test decodes were then redone with the same adapters and no retraining.
+- **Company grouping.** The 44 Earnings-21 calls come from 44 distinct companies, so no company is on both sides of any split.
+- **Primary contrasts under sil** (pp; adjusted intervals; call-only is the preregistered rule, two-level is reported next to it):
+
+| Test | Estimate | Call-only adjusted | Two-level adjusted |
+|---|---:|---|---|
+| H1, B(100) minus B(10) | -1.67 | [-2.63, -0.34] | [-3.49, +0.30] |
+| H2, D minus C2 | -0.03 | [-0.33, +0.28] | [-0.35, +0.28] |
+| H3, E minus E0 | +0.05 | [-0.03, +0.11] | [-0.06, +0.16] |
+| H4, N = 10 | -0.94 | [-1.51, -0.54] | [-2.51, +0.21] |
+| H4, N = 25 | -0.13 | [-0.37, +0.13] | [-1.11, +0.84] |
+| H4, N = 50 | +0.34 | [-0.03, +0.83] | [-0.61, +1.53] |
+
+  H2 disappears: the v1 effect came from C2 seeds that duplicated text. H4 at N = 10 passes the call-only rule (common-speech upper bound -0.04 pp) but not the two-level interval, and fails at N = 25 and 50, so H4 is not supported overall. The N = 10 result depends on the decoder: sil leaves F(10) nearly unchanged (11.27% against 11.37%) but makes every B arm 0.3 to 0.8 pp worse. The matched-exposure sensitivity (F_m minus B) was worse than B under v1 (+0.30, +1.90, +2.82 pp) and is better at N = 10 under sil (-1.34 pp, two-level adjusted [-2.83, -0.17]) and null at N = 25 and 50. Each B arm beats frozen A under both decoders (sil: -3.60, -4.79, -5.15 and -5.27 pp at N = 10, 25, 50, 100).
+- **Post hoc: drop the 4 flagged clips from all arms** (Step 4d). H4 at N = 10 survives the call-only rule (-0.72 pp, adjusted [-0.89, -0.52]) but not the two-level interval; H4 at N = 25 also becomes call-only significant (-0.22 pp); H1 becomes significant under the two-level interval (adjusted [-2.97, -0.88]). H2 and H3 stay null. The two-level results for H1 and H4 therefore depend on 4 clips out of 254.
+
+### Earnings-22, arm D matching check (confirmatory stop rule)
+The Earnings-22 split was locked before any training (ticker-grouped; 9 train-pool, 4 dev and 20 test calls). The D matching check requires the silence-fraction |Cliff's delta| between the D corpus and real train-pool clips to be below 0.147. It failed twice: 0.359 with the Earnings-21 generator, and 0.309 with one pre-declared revision (generator revision 2) written in `PLAN.md` before it ran. By the stop rule the generator was not changed further, and the Earnings-22 tests that depend on D (H2 replication, matched-exposure H4) were **not run**. Both attempts and both diagnoses are in `PLAN.md` and `results/earnings22/`. Finding about these two corpora and this generator: the pauses Edge-TTS speech already contains take about 0.075 of a clip, which equals the whole silence fraction of real Earnings-22 speech (0.074), so inserting pauses cannot match it. Earnings-21 passed because its real clips contain more silence (median 0.122). This is not a general statement about pause-matched synthesis.
+
+### Earnings-22 B-only replication (confirmatory, pre-specified)
+Twenty B adapters (N = 10, 25, 50, 100; seeds 11 to 55) and frozen A on 418 test clips from 20 calls, sil decoder, pinned base-model revision, clean checkout (Step 8). **E22-H1 is not supported**: B(100) minus B(10) is -0.20 pp, call-only 95% [-2.98, +3.06], and the means do not fall at every step (18.02, 17.40, 16.69, 17.82%). B(10), B(25) and B(50) beat frozen A (21.20%) by 3.2, 3.8 and 4.5 pp with intervals that exclude zero; B(100) minus A is -3.4 pp with an interval that includes zero. Frozen A has no flagged clip; the B decodes flag 25, 39, 37 and 43 clip decodes at N = 10, 25, 50, 100, concentrated in a few calls and clips. The post hoc drop of the 39 flagged clips still does not give monotone means.
+
+### Exploratory: decode looping and a compression-ratio guard (Step 9)
+- **Description (existing decodes).** On Earnings-21 looping is rare (0 to 0.24% of decodes per B arm). On Earnings-22 it is 1.2 to 2.1% per B arm, higher for clips over 30 s at N of 25 or more, and highest for short disfluent references (7 clips; B10 flagged on 28.6% of their decodes). All training clips are 30 s or shorter; 52% of Earnings-21 and 54% of Earnings-22 test clips are longer.
+- **Guard.** One fixed rule, chosen before running and not tuned: Whisper's compression-ratio fallback (ratio above 2.4, then sampling at temperatures 0.2 to 1.0, fixed seed), applied per segment to frozen A and the B arms on both test sets. **On Earnings-22 the verdict reverses**: E22-H1 becomes -3.21 pp (call-only [-4.32, -2.35], two-level [-4.60, -2.16]), the means fall at every step (16.99, 15.14, 14.29, 13.78%), and every B arm, including B(100), beats A with an interval that excludes zero. **On Earnings-21 it barely acts** (10 of 11,920 B segments triggered, none exhausted; H1 -1.79 pp against -1.67 pp). The guard never triggers on frozen A. The guard was applied only to A and the B arms; the other Earnings-21 arms were not re-decoded with it.
+
+### What is and is not established
+- **Established by the confirmatory record:** real-only data efficiency (H1) holds on Earnings-21 under both decoders with the call-only rule; no version of the synthetic-speech hypotheses (H2, H3, H4) is supported overall on Earnings-21; the D matching gate fails on Earnings-22 and the D-dependent replication was not run; E22-H1 is not supported under the preregistered decode.
+- **Decoder dependence.** Several verdicts move with the decoder or with a handful of clips: H2 (v1 only), H4 at N = 10 (sil, call-only only), the two-level H1 result, and E22-H1 (reversed by the guard). Differences of this kind should not be read as stable findings.
+- **The cause of the looping is not established.** I did not investigate why the adapted models loop on Earnings-22 and rarely on Earnings-21. The training-clip duration mismatch and the short disfluent references are associations in the descriptions above, not shown causes, and no experiment here separates them from other explanations. Nor does the guard result show that the adapters are better than the confirmatory numbers say for any reason other than how they were decoded.
+- **Limits that carry over.** 11 Earnings-21 and 20 Earnings-22 test calls are few clusters, so small effects are not detectable and the nulls mean "no effect found at this size". One TTS vendor and one base model (Whisper-small). The Earnings-21 base-model revision was not logged at training time; norgate's cache held a single snapshot (`973afd24`, the model repo's head) from before the first run, so that revision was very likely used, but it is an inference. The Earnings-22 runs log it. Domain-term WER is descriptive only on both corpora.

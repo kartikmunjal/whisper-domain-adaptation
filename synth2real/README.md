@@ -20,6 +20,8 @@ reused unchanged for training; nothing in this folder depends on it for evaluati
 | `data_prep/build_turns.py` | Builds the turn table and the call-disjoint split from the pinned public Earnings-21 files. No audio needed. |
 | `data_prep/cut_clips.py` | Cuts clip audio and writes a manifest. |
 | `data/earnings21/` | `turns.parquet`, `splits.json`, manifests. Audio and the download cache are not committed. |
+| `data/earnings22/` | v2 replication: `turns.parquet`, `splits.json`, manifests, `lock.json`. Audio and the download cache are not committed. |
+| `results/v2_*`, `results/earnings22/` | v2 decodes (transcripts only), analyses and the Earnings-22 D-gate reports. |
 | `configs/` | Metric config and the domain-term list (a copy, with its hash recorded). |
 | `scripts/` | Launchers for training runs (PowerShell, for the RTX 3070 machine). |
 | `tests/` | Unit tests and a command-line test on a foreign manifest. |
@@ -29,6 +31,25 @@ reused unchanged for training; nothing in this folder depends on it for evaluati
 All phases have run (PLAN locked 2026-12-08, sealed test evaluated 2026-12-09). Main result: a null for
 H4 (real plus synthetic did not beat real-only at 10, 25 or 50 clips); real-only data efficiency (H1) is supported.
 See `RESULTS.md`.
+
+**v2 (2026-12-10 to 2026-12-12).** Built on the v1 above (tag `synth2real-v1`); the v1 record is unchanged. Every part is
+labelled in `RESULTS.md` ("v2 final summary") as confirmatory, post hoc or exploratory.
+
+- *Confirmatory, Earnings-21.* With a decoder locked by a rule written before looking (silence-segmented, because the
+  chunked v1 decoder sometimes emits a long turn twice), the D-versus-C2 effect (H2) disappears; H4 passes at N = 10 only
+  under the call-only rule and depends on the decoder; real-only data efficiency (H1) holds under the call-only rule.
+  Two-level intervals (calls and seeds) are reported next to the call-only ones. A post hoc sensitivity drops the 4 clips
+  flagged for duplication.
+- *Confirmatory, Earnings-22.* The arm D matching check failed twice (0.359, then 0.309; limit 0.147), so the D-dependent
+  replication was not run. The B-only replication (20 adapters, frozen A, same decoder, pinned base model, clean checkout)
+  does not support E22-H1 under the preregistered decode.
+- *Exploratory.* One fixed decode-time guard (Whisper's compression-ratio fallback) reverses the E22-H1 verdict on
+  Earnings-22 and barely acts on Earnings-21. **The cause of the decode looping is not established**; the training clips
+  are all 30 s or shorter and over half the test clips are longer, which is an association, not a shown cause.
+
+Reproduce the v2 numbers with `scripts/collect_redecode_errors.py`, `scripts/analyze_two_level.py` and
+`scripts/analyze_earnings22.py` (which has `--selftest`); decoding runs from a clean checkout with the base-model revision
+pinned in `configs/financial_finetune.yaml`.
 
 ## Evaluator
 
@@ -122,6 +143,13 @@ is not published; text, generator code and seeds are, so it can be regenerated.
 **`corti/med-dictate`** (out-of-domain check). The repository's loader records its
 licence as "Corti ASR Evaluation Dataset Licence". Evaluation use only; audio and
 transcripts are not republished.
+
+**Earnings-22 (v2).** The Rev `speech-datasets` repository states CC BY-SA 4.0 for `earnings22/LICENSE.md` at the pinned
+revision (read from the files; not legal advice). The same position applies as for Earnings-21: `data/earnings22/` turn
+tables, split definitions and manifests, and the per-clip hypotheses under `results/`, are derived from the licensed
+transcripts and published with attribution under CC BY-SA 4.0; no Earnings-22 audio and no adapters are published. Terms
+for the audio itself are not verifiable from the files. Attribution: Del Rio et al., "Earnings-22: A Practical Benchmark
+for Accents in the Wild" (2022), Rev.com.
 
 Required attribution for Earnings-21: Rev.com, "Earnings-21: A Practical Benchmark
 for ASR in the Wild" (Del Rio et al., Interspeech 2021), CC BY-SA 4.0.
