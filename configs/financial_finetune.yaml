@@ -1,5 +1,8 @@
 model:
   base_model: openai/whisper-small
+  # Pinned 2026-12-11 (synth2real owner decision 4). The only snapshot in the training host's HF cache, created before any run;
+  # it is also the current head of the model repo (2024-02-29). Not logged by earlier runs; see synth2real/RESULTS.md.
+  revision: 973afd24965f72e36ca33b3055d56a652f456b4d
   language: en
   task: transcribe
 

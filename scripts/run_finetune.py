@@ -40,7 +40,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 from whisper_adapt.data.feature_extraction import WhisperFeatureExtractor, prepare_batch
 from whisper_adapt.models.whisper_lora import LoRAConfig, build_whisper_lora
 from whisper_adapt.training.finetune import FinetuneConfig, run_finetune
-from whisper_adapt.reproducibility import collect_provenance, seed_everything
+from whisper_adapt.reproducibility import check_base_revision, collect_provenance, seed_everything
 from transformers import WhisperProcessor
 
 logging.basicConfig(
@@ -141,6 +141,7 @@ def main() -> None:
         cfg = yaml.safe_load(f)
 
     model_id = cfg["model"]["base_model"]
+    revision = cfg["model"].get("revision")
     lora_params = cfg.get("lora", {})
     train_params = cfg.get("training", {})
 
@@ -173,8 +174,9 @@ def main() -> None:
     )
 
     logger.info("Loading base model: %s", model_id)
-    model = build_whisper_lora(model_id=model_id, lora_cfg=lora_cfg)
-    processor = WhisperProcessor.from_pretrained(model_id)
+    model = build_whisper_lora(model_id=model_id, lora_cfg=lora_cfg, revision=revision)
+    base_info = check_base_revision(model, revision)
+    processor = WhisperProcessor.from_pretrained(model_id, revision=revision)
     processor.tokenizer.set_prefix_tokens(
         language=cfg["model"].get("language", "en"),
         task=cfg["model"].get("task", "transcribe"),
@@ -182,6 +184,7 @@ def main() -> None:
 
     extractor = WhisperFeatureExtractor(
         model_id=model_id,
+        revision=revision,
         language=cfg["model"].get("language", "en"),
         task=cfg["model"].get("task", "transcribe"),
     )
@@ -225,6 +228,7 @@ def main() -> None:
         arguments=vars(args),
         input_files=[args.config, args.train_manifest, args.eval_manifest],
         seed=args.seed,
+        base_model={"id": model_id, **base_info},
     )
     output_dir = Path(ft_cfg.output_dir)
     (output_dir / "run_provenance.json").write_text(

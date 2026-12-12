@@ -5,6 +5,8 @@ section is prose written after the numbers existed and quotes them from those bl
 
 Plan: locked 2026-12-08 (`PLAN.md`), with dated amendments in its section 13. All phases have run.
 
+**v2 (2026-12-10 to 2026-12-12):** the final v2 summary, with every part labelled confirmatory, post hoc or exploratory, is the last section of this file ("v2 final summary"). The v1 summary below is the v1 record and is unchanged.
+
 ## Summary
 
 **Question.** With a little real in-domain speech, can synthetic speech matched to real recordings make a Whisper-small LoRA adapter beat one trained on the real clips alone, on unseen calls?
@@ -419,3 +421,305 @@ Sensitivity (F_m(N) minus B(N), matched exposure; not part of the Holm family):
 - Under v1, F_m seed ranges were wide (Fm50 9.95 to 15.23). Under sil they are 10.16 to 11.33, so most of that spread was duplication. F_m(N = 10) beats B(N = 10) by 1.34 pp, and the two-level adjusted interval excludes zero. At N = 25 and N = 50 there is no difference.
 - Arm C (naive template synthetic) is 16.35 under sil against 16.03 under v1, and worse than frozen A (15.81) under both. It does not help.
 - sil flagged clips (hypothesis above 1.6 times reference words): Fm50 4, Fm25 2, B100 3, B10 2, F50 2, B50 1, F25 1, all others 0. sil is not free of duplication on these arms.
+
+
+### Step 4d, clarifications and a post hoc sensitivity analysis (2026-12-11, owner decisions 1 and 2)
+
+**Which contrast is H1.** H1 is WER(B at 100) minus WER(B at 10), as in PLAN.md section 2 and `primary["H1"] = ("B100", "B10")` in `scripts/analyze_two_level.py`. The label "H1 (F vs B, N=100 contrast)" used in the 2026-12-11 status report was wrong. It is not an F-versus-B contrast. The H1 rows in this file carry the correct definition and were not changed. Under sil the B means fall at every step (12.21, 11.02, 10.66, 10.54), so the monotonicity part of the H1 rule is met.
+
+**Each B arm against frozen A (descriptive, unadjusted 95% intervals, not part of the Holm family).** Negative means better than A.
+
+Under sil (A = 15.81):
+
+| arm | est pp | call-only 95% CI | two-level 95% CI |
+|---|---:|---|---|
+| B10 | -3.60 | [-4.88, -2.31] | [-5.06, -2.03] |
+| B25 | -4.79 | [-6.19, -3.37] | [-6.31, -3.27] |
+| B50 | -5.15 | [-6.60, -3.68] | [-6.63, -3.63] |
+| B100 | -5.27 | [-7.01, -3.44] | [-7.05, -3.38] |
+
+Under v1 (A = 15.65), for comparison:
+
+| arm | est pp | call-only 95% CI | two-level 95% CI |
+|---|---:|---|---|
+| B10 | -4.18 | [-5.39, -3.00] | [-5.58, -2.90] |
+| B25 | -4.89 | [-6.40, -3.40] | [-6.58, -3.15] |
+| B50 | -5.58 | [-7.04, -4.20] | [-7.06, -4.16] |
+| B100 | -5.88 | [-7.47, -4.36] | [-7.46, -4.34] |
+
+The H1 flatness check (B(100) minus A excludes zero) is met under both decoders. Under sil every B arm is 0.1 to 0.6 pp less improved over A than under v1 (B10 0.58, B25 0.10, B50 0.43, B100 0.61).
+
+**Post hoc sensitivity: drop flagged clips.** Not preregistered. Every clip whose sil hypothesis has more than 1.6 times the reference words in ANY system or seed was dropped from ALL arms (4 clips: 538d5a997c1f5c47, cdcdc6b34c0bf300, 546120d96d389017, 167ec703caa608a7; 250 of 254 analysed). Same bootstrap, seeds and Holm family. Primary results above are unchanged; this is reported next to them. `scripts/analyze_two_level.py --drop-flagged-from results/v2_redecode_sil --out results/v2_bootstrap_sil_dropflagged`.
+
+| test | est pp | call-only Holm-adj CI | two-level Holm-adj CI | common-speech upper (two-level) |
+|---|---:|---|---|---:|
+| H1 | -1.83 | [-2.45, -1.20] | [-2.97, -0.88] |  |
+| H2 | -0.03 | [-0.34, +0.27] | [-0.35, +0.28] |  |
+| H3 | +0.05 | [-0.02, +0.12] | [-0.06, +0.17] |  |
+| H4_N10 | -0.72 | [-0.89, -0.52] | [-1.72, +0.23] | -0.01 |
+| H4_N25 | -0.22 | [-0.44, -0.01] | [-1.14, +0.60] | +0.51 |
+| H4_N50 | +0.21 | [-0.03, +0.49] | [-0.59, +1.20] | +1.06 |
+
+Sensitivity (F_m(N) minus B(N)):
+
+| test | est pp | call-only Holm-adj CI | two-level Holm-adj CI | common-speech upper (two-level) |
+|---|---:|---|---|---:|
+| Fm_N10 | -1.18 | [-1.53, -0.77] | [-2.16, -0.27] | -0.43 |
+| Fm_N25 | -0.42 | [-0.68, -0.20] | [-1.38, +0.59] | +0.42 |
+| Fm_N50 | -0.21 | [-0.45, +0.03] | [-0.69, +0.28] | +0.31 |
+
+Reading, post hoc:
+- **H4 at N = 10 survives the drop under the call-only rule**: -0.72 pp, adjusted [-0.89, -0.52], common-speech upper -0.01 pp. The estimate is smaller than with all clips (-0.94). The two-level adjusted interval still includes zero ([-1.72, +0.23]).
+- **H4 at N = 25** becomes call-only significant after the drop (-0.22, adjusted [-0.44, -0.01]) and stays non-significant two-level. N = 50 stays null (+0.21). H4 therefore is not a clean N = 10 only result under this sensitivity, and it is not supported by the two-level rule at any N.
+- **H1** is two-level significant after the drop (adjusted [-2.97, -0.88]). With the 4 clips in, its two-level adjusted interval included zero, so the two-level H1 result depends on those clips.
+- **H2 and H3** are unchanged (null).
+- **F_m at N = 10** stays two-level significant (-1.18 pp, adjusted [-2.16, -0.27]); N = 25 is call-only significant only; N = 50 is null.
+- Only 4 of 254 clips are dropped, yet the H1 and H4 intervals move noticeably. I have not examined why beyond the flag itself.
+
+
+### Step 8, Earnings-22 B-only replication (2026-12-12)
+
+The Earnings-22 tests that depend on arm D (H2rep, H4m) were **not run**: the D matching check failed twice (0.359 and 0.309 against 0.147; PLAN.md section 13, 2026-12-11). What was run instead is the pre-specified B-only replication of the same section: 20 B adapters (N = 10, 25, 50, 100; seeds 11, 22, 33, 44, 55; 100 steps), and frozen A plus the 20 adapters decoded with the locked sil decoder on the Earnings-22 test partition (418 clips, 20 calls). Provenance: clean checkout at commit `4a66d58`, base model revision `973afd24965f72e36ca33b3055d56a652f456b4d` (checked against the revision loaded), recorded in every decode file. Analysis: `scripts/analyze_earnings22.py` (committed before training, self-test against the Earnings-21 outputs passing). Hypotheses, intervals and the post hoc analysis were fixed in the amendment before any result existed.
+
+#### E22-H1 (preregistered, single test)
+
+##### all test calls
+
+B(100) minus B(10): -0.20 pp. Call-only 95% [-2.98, +3.06]; two-level 95% [-3.25, +3.55]. Seed-mean WER by N: 10: 18.02, 25: 17.40, 50: 16.69, 100: 17.82. Monotone: False. **Supported under the call-only rule: False**; two-level upper bound below zero: False.
+
+##### each B arm against frozen A (descriptive, unadjusted 95%)
+
+| arm | est pp | call-only 95% CI | two-level 95% CI |
+|---|---:|---|---|
+| B10_vs_A | -3.18 | [-4.86, -1.25] | [-5.06, -0.91] |
+| B25_vs_A | -3.80 | [-5.92, -1.65] | [-6.25, -1.29] |
+| B50_vs_A | -4.51 | [-6.99, -1.93] | [-7.21, -1.28] |
+| B100_vs_A | -3.37 | [-6.54, +0.42] | [-6.62, +0.85] |
+
+#### sensitivity: call 4461799 removed (19 calls)
+
+##### E22-H1
+
+B(100) minus B(10): +0.11 pp. Call-only 95% [-2.76, +3.30]; two-level 95% [-3.04, +3.84]. Seed-mean WER by N: 10: 18.11, 25: 17.71, 50: 17.05, 100: 18.22. Monotone: False. **Supported under the call-only rule: False**; two-level upper bound below zero: False.
+
+##### B vs A
+
+| arm | est pp | call-only 95% CI | two-level 95% CI |
+|---|---:|---|---|
+| B10_vs_A | -3.17 | [-5.00, -1.13] | [-5.16, -0.78] |
+| B25_vs_A | -3.56 | [-5.76, -1.38] | [-6.13, -0.99] |
+| B50_vs_A | -4.23 | [-6.71, -1.70] | [-6.95, -1.02] |
+| B100_vs_A | -3.06 | [-6.27, +0.63] | [-6.35, +1.05] |
+
+#### POST HOC (not preregistered): 39 flagged clips dropped from all arms (379 clips analysed)
+
+##### E22-H1
+
+B(100) minus B(10): -2.13 pp. Call-only 95% [-3.30, -0.93]; two-level 95% [-3.49, -0.55]. Seed-mean WER by N: 10: 16.34, 25: 14.58, 50: 13.88, 100: 14.21. Monotone: False. **Supported under the call-only rule: False**; two-level upper bound below zero: True.
+
+##### B vs A
+
+| arm | est pp | call-only 95% CI | two-level 95% CI |
+|---|---:|---|---|
+| B10_vs_A | -4.27 | [-5.68, -2.77] | [-5.77, -2.65] |
+| B25_vs_A | -6.03 | [-7.67, -4.25] | [-7.75, -4.18] |
+| B50_vs_A | -6.73 | [-8.49, -4.94] | [-8.55, -4.85] |
+| B100_vs_A | -6.40 | [-8.43, -4.25] | [-8.48, -4.11] |
+
+#### system WER and flags (descriptive; domain-turn WER has a low-n flag below 20 clips)
+
+| system | overall WER % | seed range | domain-turn WER % | clips flagged above 1.6x (sum over seeds) |
+|---|---:|---|---:|---:|
+| A | 21.20 | 21.20-21.20 | 21.73 | 0 |
+| B10 | 18.02 | 16.74-19.12 | 17.32 | 25 |
+| B100 | 17.82 | 16.11-19.27 | 12.99 | 43 |
+| B25 | 17.40 | 16.05-18.85 | 14.56 | 39 |
+| B50 | 16.69 | 15.25-19.10 | 14.61 | 37 |
+
+Reading, stated without changing any rule:
+- **E22-H1 is not supported.** B(100) minus B(10) is -0.20 pp with a call-only 95% interval of [-2.98, +3.06], and the seed-mean WER does not fall at every step (10: 18.02, 25: 17.40, 50: 16.69, 100: 17.82). B(50) is the lowest and B(100) is worse than B(50). On Earnings-21 the same test was supported under v1 and under sil with the call-only rule. The intervals are wide (about 6 pp across) because there are 20 calls and a few clips carry large errors.
+- **Each B arm against frozen A (descriptive).** B(10), B(25) and B(50) are 3.2, 3.8 and 4.5 pp better than A, intervals excluding zero. B(100) is 3.4 pp better but its interval includes zero ([-6.54, +0.42]), which by the Earnings-21 flatness definition (B(100) minus A includes zero) would call the curve flat. Frozen A is 21.20% here against 15.81% on Earnings-21.
+- **Duplication and repetition are much more common here.** Frozen A has no flagged clip. The B decodes flag 25, 39, 37 and 43 clip decodes (N = 10, 25, 50, 100; summed over 5 seeds), 39 distinct clips in all. They are concentrated: call 4469836 accounts for 41 of the flagged decodes, and one 10-word reference (a short, disfluent turn) is flagged in 20 of 20 B decodes. The examples I read are repetition loops ("let me... let me... let me...") with hypotheses of 20 to 24 times the reference length. I did not investigate the cause.
+- **Post hoc, labelled as such.** Dropping the 39 flagged clips from all arms moves B(100) minus B(10) to -2.13 pp (call-only 95% [-3.30, -0.93]), but the means still do not fall at every step (25: 14.58, 50: 13.88, 100: 14.21), so the preregistered rule would still not be met. The result is sensitive to those 39 clips, which are 9% of the test set.
+- **Sensitivity without call 4461799** changes nothing material (E22-H1 +0.11 pp, not supported).
+- Domain-turn WER (50 domain clips) is descriptive only and enters no rule.
+
+
+### Step 9, EXPLORATORY: decoding loops (2026-12-12)
+
+**Everything in this step is exploratory.** It was planned in a dated note in PLAN.md before it ran, but it is not a preregistered test, no model was trained, and it changes none of the confirmatory results above (Earnings-21 v1 and v2, and Step 8 for Earnings-22). It stops here, as planned.
+
+#### Part a: description of the looping from existing sil decodes
+
+#### Earnings-21 test (254 clips, 76 decodes)
+
+##### a(i) flagged-decode rate by arm and N (flagged decodes / all decodes of that arm)
+
+| system | decodes | flagged decodes | rate | distinct clips ever flagged |
+|---|---:|---:|---:|---:|
+| A | 254 | 0 | 0.00% | 0 |
+| B10 | 1270 | 2 | 0.16% | 2 |
+| B25 | 1270 | 0 | 0.00% | 0 |
+| B50 | 1270 | 1 | 0.08% | 1 |
+| B100 | 1270 | 3 | 0.24% | 1 |
+| C | 1270 | 0 | 0.00% | 0 |
+| C2 | 1270 | 0 | 0.00% | 0 |
+| D | 1270 | 0 | 0.00% | 0 |
+| E | 1270 | 0 | 0.00% | 0 |
+| E0 | 1270 | 0 | 0.00% | 0 |
+| F10 | 1270 | 0 | 0.00% | 0 |
+| Fm10 | 1270 | 0 | 0.00% | 0 |
+| F25 | 1270 | 1 | 0.08% | 1 |
+| Fm25 | 1270 | 2 | 0.16% | 2 |
+| F50 | 1270 | 2 | 0.16% | 1 |
+| Fm50 | 1270 | 4 | 0.31% | 1 |
+
+##### a(ii) by clip duration (flagged decodes / decodes, by system group)
+
+| group | clips | A | B10 | B25 | B50 | B100 | all other arms |
+|---|---:|---|---|---|---|---|---|
+| under 5 s | 0 | | | | | | |
+| 5 to 30 s | 123 | 0.0% (0/123) | 0.3% (2/615) | 0.0% (0/615) | 0.0% (0/615) | 0.0% (0/615) | 0.0% (1/6765) |
+| over 30 s | 131 | 0.0% (0/131) | 0.0% (0/655) | 0.0% (0/655) | 0.2% (1/655) | 0.5% (3/655) | 0.1% (8/7205) |
+
+##### a(iii) by reference type (flagged decodes / decodes, by system group)
+
+| group | clips | A | B10 | B25 | B50 | B100 | all other arms |
+|---|---:|---|---|---|---|---|---|
+| short disfluent (<=15 words) | 1 | 0.0% (0/1) | 0.0% (0/5) | 0.0% (0/5) | 0.0% (0/5) | 0.0% (0/5) | 0.0% (0/55) |
+| short fluent (<=15 words) | 3 | 0.0% (0/3) | 0.0% (0/15) | 0.0% (0/15) | 0.0% (0/15) | 0.0% (0/15) | 0.0% (0/165) |
+| longer (>15 words) | 250 | 0.0% (0/250) | 0.2% (2/1250) | 0.0% (0/1250) | 0.1% (1/1250) | 0.2% (3/1250) | 0.1% (9/13750) |
+
+##### a(iv) clip duration (s): train-pool short clips against test clips
+
+| set | n | mean | p10 | p25 | median | p75 | p90 | max | share over 30 s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| train_pool_short | 216 | 16.8 | 6.2 | 8.7 | 16.9 | 23.9 | 28.3 | 30.0 | 0.0% |
+| test | 254 | 51.4 | 7.7 | 16.8 | 31.4 | 73.7 | 112.4 | 296.1 | 51.6% |
+
+#### Earnings-22 test (418 clips, 21 decodes)
+
+##### a(i) flagged-decode rate by arm and N (flagged decodes / all decodes of that arm)
+
+| system | decodes | flagged decodes | rate | distinct clips ever flagged |
+|---|---:|---:|---:|---:|
+| A | 418 | 0 | 0.00% | 0 |
+| B10 | 2090 | 25 | 1.20% | 10 |
+| B25 | 2090 | 39 | 1.87% | 21 |
+| B50 | 2090 | 37 | 1.77% | 19 |
+| B100 | 2090 | 43 | 2.06% | 20 |
+
+##### a(ii) by clip duration (flagged decodes / decodes, by system group)
+
+| group | clips | A | B10 | B25 | B50 | B100 | all other arms |
+|---|---:|---|---|---|---|---|---|
+| under 5 s | 0 | | | | | | |
+| 5 to 30 s | 191 | 0.0% (0/191) | 1.2% (11/955) | 0.9% (9/955) | 1.0% (10/955) | 0.7% (7/955) | n/a |
+| over 30 s | 227 | 0.0% (0/227) | 1.2% (14/1135) | 2.6% (30/1135) | 2.4% (27/1135) | 3.2% (36/1135) | n/a |
+
+##### a(iii) by reference type (flagged decodes / decodes, by system group)
+
+| group | clips | A | B10 | B25 | B50 | B100 | all other arms |
+|---|---:|---|---|---|---|---|---|
+| short disfluent (<=15 words) | 7 | 0.0% (0/7) | 28.6% (10/35) | 20.0% (7/35) | 17.1% (6/35) | 5.7% (2/35) | n/a |
+| short fluent (<=15 words) | 8 | 0.0% (0/8) | 0.0% (0/40) | 0.0% (0/40) | 0.0% (0/40) | 0.0% (0/40) | n/a |
+| longer (>15 words) | 403 | 0.0% (0/403) | 0.7% (15/2015) | 1.6% (32/2015) | 1.5% (31/2015) | 2.0% (41/2015) | n/a |
+
+##### a(iv) clip duration (s): train-pool short clips against test clips
+
+| set | n | mean | p10 | p25 | median | p75 | p90 | max | share over 30 s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| train_pool_short | 201 | 14.9 | 6.4 | 8.4 | 14.8 | 20.4 | 24.7 | 29.8 | 0.0% |
+| test | 418 | 52.8 | 7.5 | 17.2 | 34.1 | 67.9 | 119.7 | 271.9 | 54.3% |
+
+
+The duration table is the main structural fact: training clips are all 30 s or shorter (median about 15 s), while 52% of Earnings-21 test clips and 54% of Earnings-22 test clips are longer than 30 s. I have not tested whether this mismatch causes the looping.
+
+#### Part b: one fixed decode-time guard (compression-ratio fallback, decoder `silfb`)
+
+Rule fixed before running: per decoded segment, if the gzip compression ratio of the greedy text is above 2.4, re-decode by sampling at temperature 0.2, 0.4, 0.6, 0.8, 1.0 (seed 20261212 before each attempt), take the first result at or below 2.4, otherwise keep the temperature 1.0 result. Nothing was tuned. Applied to frozen A and B(10, 25, 50, 100) at five seeds (the arms that enter H1 and the B-versus-A contrasts), on both test sets, from a clean checkout at commit `72df715` with base-model revision `973afd24` (recorded in every file). The other Earnings-21 arms (C, C2, D, E, E0, F, F_m) were not re-decoded with the guard. Analysis: `scripts/analyze_earnings22.py` (same code as Step 8; `--manifest` selects the corpus).
+
+How often the guard fired (segments triggered / segments decoded, and segments where all temperatures failed):
+
+| corpus | A | B10 | B25 | B50 | B100 |
+|---|---|---|---|---|---|
+| Earnings-21 | 0/596 | 4/2980 | 0/2980 | 2/2980 | 4/2980 |
+| Earnings-22 | 0/994 | 20/4970 | 37/4970 | 34/4970 | 57/4970 |
+
+Exhausted (kept the temperature 1.0 result): Earnings-21 0, Earnings-22 4 (B10 3, B25 1).
+
+H1 (B(100) minus B(10)), confirmatory sil decode against the same with the guard (call-only 95% interval is the rule; seed-mean WER at N = 10 / 25 / 50 / 100):
+
+| corpus, decoder | est pp | call-only 95% | two-level 95% | seed-mean WER | rule met |
+|---|---:|---|---|---|---|
+| Earnings-21, confirmatory sil | -1.67 | [-2.44, -0.70] | [-2.97, -0.31] | 12.21 / 11.02 / 10.66 / 10.54 | True |
+| Earnings-21, EXPLORATORY guard | -1.79 | [-2.24, -1.33] | [-2.62, -1.06] | 11.97 / 11.02 / 10.57 / 10.17 | True |
+| Earnings-22, confirmatory sil | -0.20 | [-2.98, +3.06] | [-3.25, +3.55] | 18.02 / 17.40 / 16.69 / 17.82 | False |
+| Earnings-22, EXPLORATORY guard | -3.21 | [-4.32, -2.35] | [-4.60, -2.16] | 16.99 / 15.14 / 14.29 / 13.78 | True |
+
+Each B arm minus frozen A, two-level estimate in pp at N = 10 / 25 / 50 / 100 (intervals in the files under `results/v2_exploratory_fallback/analysis_*`):
+- Earnings-21, guard: -3.84 / -4.79 / -5.24 / -5.63; flagged clips (above 1.6x, summed over seeds): 0 / 0 / 0 / 0.
+- Earnings-22, confirmatory sil: -3.18 / -3.80 / -4.51 / -3.37; flagged 25 / 39 / 37 / 43.
+- Earnings-22, guard: -4.21 / -6.06 / -6.90 / -7.41; flagged 18 / 14 / 12 / 7. The call-only intervals for all four arms exclude zero; B(100) minus A was [-9.16, -5.54] with the guard, and included zero in the confirmatory decode.
+
+Reading, exploratory:
+- **On Earnings-22 the guard reverses the E22-H1 verdict.** With it, B(100) minus B(10) is -3.21 pp, the means fall at every step and the rule is met. Without it (the preregistered decode), the rule was not met and B(100) was worse than B(50). The confirmatory result is unchanged and remains the record; this shows that, on Earnings-22, the not-supported verdict depended on the repetition loops in the B decodes. The post hoc drop-flagged analysis in Step 8 pointed the same way but still failed monotonicity; the guard recovers text instead of excluding clips.
+- **On Earnings-21 the guard barely acts** (10 of 12516 segments triggered, none exhausted), and H1 is -1.79 pp against -1.67 pp confirmatory, with no change in the verdict. The Earnings-21 v2 conclusions are therefore not sensitive to this guard.
+- **Frozen A is never triggered** on either corpus, so A's decode is identical to the confirmatory one and the guard changes only the adapted arms' decodes.
+- **What this does and does not show.** The guard is one fixed rule, applied once, not selected among alternatives, and it uses sampling (temperatures up to 1.0), so its output for a triggered segment is one seeded sample. The Earnings-22 gain is large (B(100) WER 17.82% to 13.78%). I did not investigate why the adapted models loop on Earnings-22 and rarely on Earnings-21 beyond the descriptions in part a; the duration mismatch and the short disfluent references are associations, not shown causes. It does not show that the adapters are better than the confirmatory numbers say for any reason other than decoding.
+
+
+## v2 final summary (written 2026-12-12)
+
+This section summarises the v2 work. It quotes numbers from the v2 blocks above (Steps 4 to 9), which cite the artifacts under `results/`. Nothing in the v1 record or in Steps 4 to 8 was changed to write it. Each part carries one label:
+
+- **Confirmatory:** the rule and the analysis were written in `PLAN.md` before the result existed.
+- **Post hoc:** computed after seeing results, reported next to the confirmatory numbers and never in place of them.
+- **Exploratory:** planned in a dated note before it ran, but not a preregistered test.
+
+| Part | Label | Verdict |
+|---|---|---|
+| Earnings-21, v1 decoder (v1 record) | confirmatory | H1 supported; H2 supported by the v1 rule, mostly one clip; H3 and H4 not supported |
+| Earnings-21, locked sil decoder, call-only rule | confirmatory (v2 preregistration) | H1 supported; H2 gone; H3 null; H4 supported at N = 10 only, not overall; decoder-dependent |
+| Earnings-21, two-level intervals | confirmatory, reported next to call-only | H1 and H4 at N = 10 do not clear it under sil |
+| Earnings-21, drop 4 flagged clips | post hoc | H4 at N = 10 survives call-only; H1 two-level becomes significant |
+| Earnings-22, arm D matching check | confirmatory (stop rule) | failed twice (0.359, then 0.309; limit 0.147); H2 and H4 replications not run |
+| Earnings-22, B-only replication (E22-H1) | confirmatory | not supported |
+| Earnings-22, compression-ratio guard | exploratory | verdict reverses on Earnings-22; barely acts on Earnings-21 |
+| Cause of the decode looping | not established | see the last part of this section |
+
+### Earnings-21 v1 (confirmatory, unchanged)
+The question: can synthetic speech matched to real recordings make a Whisper-small LoRA adapter beat one trained on the real clips alone, on unseen calls. On the sealed test partition (11 calls, 254 turns), with the v1 decoder (30 s chunks, 5 s stride): H1 supported (B(100) minus B(10) -1.70 pp, adjusted [-2.34, -1.03]); H2 supported by the preregistered rule but mostly one clip (-0.92 pp, adjusted [-3.19, -0.04]); H3 not supported (+0.12 pp); H4 not supported at any budget (F minus B -0.10, -0.06 and +0.19 pp at N = 10, 25, 50). The v1 sections above are the record. Including seed variation (two-level, Step 5) keeps H1 significant (adjusted [-2.98, -0.62]) and removes H2 (adjusted [-3.51, +0.01]).
+
+### Earnings-21 v2 with the locked sil decoder (confirmatory, v2 amendments)
+- **Why the decoder changed.** The chunked v1 decoder sometimes emits a long turn twice. Candidate decoders were compared on dev by a rule written before looking; the first dev set held no long turns and selected v1, so a second dev check on long train-pool turns was added by amendment. On those turns v1 flagged 6 clips above 1.6 times reference length and the sequential and silence-segmented decoders flagged none, so the silence-segmented decoder (sil) was locked. All 76 test decodes were then redone with the same adapters and no retraining.
+- **Company grouping.** The 44 Earnings-21 calls come from 44 distinct companies, so no company is on both sides of any split.
+- **Primary contrasts under sil** (pp; adjusted intervals; call-only is the preregistered rule, two-level is reported next to it):
+
+| Test | Estimate | Call-only adjusted | Two-level adjusted |
+|---|---:|---|---|
+| H1, B(100) minus B(10) | -1.67 | [-2.63, -0.34] | [-3.49, +0.30] |
+| H2, D minus C2 | -0.03 | [-0.33, +0.28] | [-0.35, +0.28] |
+| H3, E minus E0 | +0.05 | [-0.03, +0.11] | [-0.06, +0.16] |
+| H4, N = 10 | -0.94 | [-1.51, -0.54] | [-2.51, +0.21] |
+| H4, N = 25 | -0.13 | [-0.37, +0.13] | [-1.11, +0.84] |
+| H4, N = 50 | +0.34 | [-0.03, +0.83] | [-0.61, +1.53] |
+
+  H2 disappears: the v1 effect came from C2 seeds that duplicated text. H4 at N = 10 passes the call-only rule (common-speech upper bound -0.04 pp) but not the two-level interval, and fails at N = 25 and 50, so H4 is not supported overall. The N = 10 result depends on the decoder: sil leaves F(10) nearly unchanged (11.27% against 11.37%) but makes every B arm 0.3 to 0.8 pp worse. The matched-exposure sensitivity (F_m minus B) was worse than B under v1 (+0.30, +1.90, +2.82 pp) and is better at N = 10 under sil (-1.34 pp, two-level adjusted [-2.83, -0.17]) and null at N = 25 and 50. Each B arm beats frozen A under both decoders (sil: -3.60, -4.79, -5.15 and -5.27 pp at N = 10, 25, 50, 100).
+- **Post hoc: drop the 4 flagged clips from all arms** (Step 4d). H4 at N = 10 survives the call-only rule (-0.72 pp, adjusted [-0.89, -0.52]) but not the two-level interval; H4 at N = 25 also becomes call-only significant (-0.22 pp); H1 becomes significant under the two-level interval (adjusted [-2.97, -0.88]). H2 and H3 stay null. The two-level results for H1 and H4 therefore depend on 4 clips out of 254.
+
+### Earnings-22, arm D matching check (confirmatory stop rule)
+The Earnings-22 split was locked before any training (ticker-grouped; 9 train-pool, 4 dev and 20 test calls). The D matching check requires the silence-fraction |Cliff's delta| between the D corpus and real train-pool clips to be below 0.147. It failed twice: 0.359 with the Earnings-21 generator, and 0.309 with one pre-declared revision (generator revision 2) written in `PLAN.md` before it ran. By the stop rule the generator was not changed further, and the Earnings-22 tests that depend on D (H2 replication, matched-exposure H4) were **not run**. Both attempts and both diagnoses are in `PLAN.md` and `results/earnings22/`. Finding about these two corpora and this generator: the pauses Edge-TTS speech already contains take about 0.075 of a clip, which equals the whole silence fraction of real Earnings-22 speech (0.074), so inserting pauses cannot match it. Earnings-21 passed because its real clips contain more silence (median 0.122). This is not a general statement about pause-matched synthesis.
+
+### Earnings-22 B-only replication (confirmatory, pre-specified)
+Twenty B adapters (N = 10, 25, 50, 100; seeds 11 to 55) and frozen A on 418 test clips from 20 calls, sil decoder, pinned base-model revision, clean checkout (Step 8). **E22-H1 is not supported**: B(100) minus B(10) is -0.20 pp, call-only 95% [-2.98, +3.06], and the means do not fall at every step (18.02, 17.40, 16.69, 17.82%). B(10), B(25) and B(50) beat frozen A (21.20%) by 3.2, 3.8 and 4.5 pp with intervals that exclude zero; B(100) minus A is -3.4 pp with an interval that includes zero. Frozen A has no flagged clip; the B decodes flag 25, 39, 37 and 43 clip decodes at N = 10, 25, 50, 100, concentrated in a few calls and clips. The post hoc drop of the 39 flagged clips still does not give monotone means.
+
+### Exploratory: decode looping and a compression-ratio guard (Step 9)
+- **Description (existing decodes).** On Earnings-21 looping is rare (0 to 0.24% of decodes per B arm). On Earnings-22 it is 1.2 to 2.1% per B arm, higher for clips over 30 s at N of 25 or more, and highest for short disfluent references (7 clips; B10 flagged on 28.6% of their decodes). All training clips are 30 s or shorter; 52% of Earnings-21 and 54% of Earnings-22 test clips are longer.
+- **Guard.** One fixed rule, chosen before running and not tuned: Whisper's compression-ratio fallback (ratio above 2.4, then sampling at temperatures 0.2 to 1.0, fixed seed), applied per segment to frozen A and the B arms on both test sets. **On Earnings-22 the verdict reverses**: E22-H1 becomes -3.21 pp (call-only [-4.32, -2.35], two-level [-4.60, -2.16]), the means fall at every step (16.99, 15.14, 14.29, 13.78%), and every B arm, including B(100), beats A with an interval that excludes zero. **On Earnings-21 it barely acts** (10 of 11,920 B segments triggered, none exhausted; H1 -1.79 pp against -1.67 pp). The guard never triggers on frozen A. The guard was applied only to A and the B arms; the other Earnings-21 arms were not re-decoded with it.
+
+### What is and is not established
+- **Established by the confirmatory record:** real-only data efficiency (H1) holds on Earnings-21 under both decoders with the call-only rule; no version of the synthetic-speech hypotheses (H2, H3, H4) is supported overall on Earnings-21; the D matching gate fails on Earnings-22 and the D-dependent replication was not run; E22-H1 is not supported under the preregistered decode.
+- **Decoder dependence.** Several verdicts move with the decoder or with a handful of clips: H2 (v1 only), H4 at N = 10 (sil, call-only only), the two-level H1 result, and E22-H1 (reversed by the guard). Differences of this kind should not be read as stable findings.
+- **The cause of the looping is not established.** I did not investigate why the adapted models loop on Earnings-22 and rarely on Earnings-21. The training-clip duration mismatch and the short disfluent references are associations in the descriptions above, not shown causes, and no experiment here separates them from other explanations. Nor does the guard result show that the adapters are better than the confirmatory numbers say for any reason other than how they were decoded.
+- **Limits that carry over.** 11 Earnings-21 and 20 Earnings-22 test calls are few clusters, so small effects are not detectable and the nulls mean "no effect found at this size". One TTS vendor and one base model (Whisper-small). The Earnings-21 base-model revision was not logged at training time; norgate's cache held a single snapshot (`973afd24`, the model repo's head) from before the first run, so that revision was very likely used, but it is an inference. The Earnings-22 runs log it. Domain-term WER is descriptive only on both corpora.

@@ -45,19 +45,20 @@ def main() -> None:
     from transformers import Seq2SeqTrainer, Seq2SeqTrainingArguments, WhisperProcessor
     from whisper_adapt.data.feature_extraction import DataCollatorSpeechSeq2SeqWithPadding, WhisperFeatureExtractor
     from whisper_adapt.models.whisper_lora import LoRAConfig, build_whisper_lora
-    from whisper_adapt.reproducibility import collect_provenance, seed_everything
+    from whisper_adapt.reproducibility import check_base_revision, collect_provenance, seed_everything
 
     out = Path(a.output_dir)
     if out.exists() and any(out.iterdir()):
         raise RuntimeError(f"Refusing non-empty output directory: {out}")
     seed_everything(a.seed)
     cfg = yaml.safe_load(open(a.config))
-    lp, mid = cfg["lora"], cfg["model"]["base_model"]
+    lp, mid, rev = cfg["lora"], cfg["model"]["base_model"], cfg["model"].get("revision")
     model = build_whisper_lora(model_id=mid, lora_cfg=LoRAConfig(
-        r=lp["r"], lora_alpha=lp["lora_alpha"], lora_dropout=lp["lora_dropout"], target_modules=lp["target_modules"]))
-    processor = WhisperProcessor.from_pretrained(mid)
+        r=lp["r"], lora_alpha=lp["lora_alpha"], lora_dropout=lp["lora_dropout"], target_modules=lp["target_modules"]), revision=rev)
+    base_info = check_base_revision(model, rev)
+    processor = WhisperProcessor.from_pretrained(mid, revision=rev)
     processor.tokenizer.set_prefix_tokens(language="en", task="transcribe")
-    extractor = WhisperFeatureExtractor(model_id=mid, language="en", task="transcribe")
+    extractor = WhisperFeatureExtractor(model_id=mid, revision=rev, language="en", task="transcribe")
 
     sub = select_clips(pd.read_parquet(a.pool), a.n, a.seed)
     records = []
@@ -97,7 +98,8 @@ def main() -> None:
                              tokenizer=processor.feature_extractor)
     trainer.train()
     model.save_pretrained(str(out / "adapter"))
-    prov = collect_provenance(repo_root=REPO, arguments=vars(a), input_files=[a.config, a.pool], seed=a.seed)
+    prov = collect_provenance(repo_root=REPO, arguments=vars(a), input_files=[a.config, a.pool], seed=a.seed,
+                             base_model={"id": mid, **base_info})
     prov["clip_ids"] = list(sub["id"])
     if a.synthetic_manifest:
         prov["synthetic_manifest"] = a.synthetic_manifest; prov["share_synthetic"] = a.synthetic_share

@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "src"))
 SR = 16000
 CK = ROOT / "checkpoints/synth2real"
 DEV = ROOT / "synth2real/data/earnings21/dev_manifest.parquet"
@@ -37,11 +37,23 @@ def segments_sil(x, win=30 * SR, tail=6 * SR, frame=SR // 50):
     return [x[a:b] for a, b in cuts if b > a]
 
 
+def _pinned():
+    import yaml
+    return yaml.safe_load(open(ROOT / "configs/financial_finetune.yaml"))["model"].get("revision")
+
+
+PINNED_REVISION = _pinned()
+
+
 def load_model(adapter):
     import torch
     from transformers import WhisperForConditionalGeneration, WhisperProcessor
-    proc = WhisperProcessor.from_pretrained("openai/whisper-small")
-    m = WhisperForConditionalGeneration.from_pretrained("openai/whisper-small")
+    import yaml
+    from whisper_adapt.reproducibility import check_base_revision
+    rev = PINNED_REVISION
+    proc = WhisperProcessor.from_pretrained("openai/whisper-small", revision=rev)
+    m = WhisperForConditionalGeneration.from_pretrained("openai/whisper-small", revision=rev)
+    check_base_revision(m, rev)
     if adapter:
         from peft import PeftModel
         m = PeftModel.from_pretrained(m, str(adapter)).merge_and_unload()
@@ -88,7 +100,46 @@ def decode(decoder, m, proc, clips):
             segs = segments_sil(c)
             out.append(" ".join(t.strip() for t in gen_short(m, proc, segs)))
         return out
+    if decoder == "silfb":
+        out = []
+        for c in clips:
+            segs = segments_sil(c)
+            out.append(" ".join(t.strip() for t in gen_short_fallback(m, proc, segs)))
+        return out
     raise ValueError(decoder)
+
+
+FB_STATS = {"segments": 0, "triggered": 0, "exhausted": 0}
+FB_SEED, FB_RATIO, FB_TEMPS = 20261212, 2.4, (0.2, 0.4, 0.6, 0.8, 1.0)
+
+
+def compression_ratio(text):
+    import zlib
+    b = text.encode("utf-8")
+    return len(b) / max(len(zlib.compress(b)), 1)
+
+
+def gen_short_fallback(m, proc, arrays, bs=8):
+    """EXPLORATORY (PLAN.md section 13, 2026-12-12): locked greedy decode, then Whisper's compression-ratio fallback per segment."""
+    import torch
+    texts = gen_short(m, proc, arrays, bs)
+    for i, txt in enumerate(texts):
+        FB_STATS["segments"] += 1
+        if compression_ratio(txt) <= FB_RATIO:
+            continue
+        FB_STATS["triggered"] += 1
+        f = proc.feature_extractor([arrays[i]], sampling_rate=SR, return_tensors="pt").input_features.half().cuda()
+        for T in FB_TEMPS:
+            torch.manual_seed(FB_SEED)
+            with torch.no_grad():
+                ids = m.generate(f, language="en", task="transcribe", do_sample=True, temperature=T)
+            cand = proc.batch_decode(ids, skip_special_tokens=True)[0]
+            texts[i] = cand
+            if compression_ratio(cand) <= FB_RATIO:
+                break
+        else:
+            FB_STATS["exhausted"] += 1
+    return texts
 
 
 def main():

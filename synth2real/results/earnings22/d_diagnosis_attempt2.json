@@ -1,0 +1,68 @@
+{
+  "rows": [
+    {
+      "name": "real train-pool",
+      "n_clips": 201,
+      "duration_median_s": 14.82,
+      "silence_fraction_median": 0.07408759124087591,
+      "silence_fraction_mean": 0.1044863151756199,
+      "speech_s_median": 13.139567486950037,
+      "leading_s_mean": 0.034676616915422884,
+      "trailing_s_mean": 0.0048756218905472645,
+      "interior_pauses_per_clip": 3.4527363184079602,
+      "interior_pauses_per_speech_s": 0.2590074739988993,
+      "interior_pause_mean_s": 0.31765129682997123,
+      "interior_pause_median_s": 0.19,
+      "interior_total_s_per_clip_mean": 1.096766169154229,
+      "edge_total_s_per_clip_mean": 0.03955223880597015,
+      "median_gap_db": 49.68828516168372
+    },
+    {
+      "name": "D",
+      "n_clips": 294,
+      "duration_median_s": 5.723375,
+      "silence_fraction_median": 0.11485439443185921,
+      "silence_fraction_mean": 0.13843384457589628,
+      "speech_s_median": 5.01313995857171,
+      "leading_s_mean": 0.052619047619047614,
+      "trailing_s_mean": 0.05625850340136054,
+      "interior_pauses_per_clip": 2.2891156462585034,
+      "interior_pauses_per_speech_s": 0.4383854657552546,
+      "interior_pause_mean_s": 0.2896582466567608,
+      "interior_pause_median_s": 0.17,
+      "interior_total_s_per_clip_mean": 0.663061224489796,
+      "edge_total_s_per_clip_mean": 0.10887755102040816,
+      "median_gap_db": 55.326490785935064,
+      "pieces_per_clip_mean": 2.183673469387755,
+      "pieces_per_clip_median": 2.0
+    },
+    {
+      "name": "C2",
+      "n_clips": 294,
+      "duration_median_s": 6.516,
+      "silence_fraction_median": 0.2473180147741193,
+      "silence_fraction_mean": 0.2545010898935831,
+      "speech_s_median": 4.920582521065451,
+      "leading_s_mean": 0.18707482993197277,
+      "trailing_s_mean": 0.7906802721088436,
+      "interior_pauses_per_clip": 2.6122448979591835,
+      "interior_pauses_per_speech_s": 0.5166222295282477,
+      "interior_pause_mean_s": 0.18795572916666667,
+      "interior_pause_median_s": 0.17,
+      "interior_total_s_per_clip_mean": 0.4909863945578231,
+      "edge_total_s_per_clip_mean": 0.9777551020408164,
+      "median_gap_db": 56.88037851577825
+    }
+  ],
+  "cliffs_delta_vs_real": {
+    "D": 0.30862693336040886,
+    "C2": 0.7673875520357397
+  },
+  "real_interior_pause_quantiles_s": [
+    0.11,
+    0.12,
+    0.19,
+    0.33,
+    0.64
+  ]
+}

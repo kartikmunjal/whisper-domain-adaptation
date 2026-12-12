@@ -4,3 +4,6 @@ data/synthetic/**/*.wav
 .slice_eval_cache/
 checkpoints/
 runs/
+data/synthetic_e22/**/*.wav
+data/earnings22/_source_cache/
+.slice_eval_cache_e22/
