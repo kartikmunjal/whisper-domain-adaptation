@@ -473,3 +473,71 @@ Reading, post hoc:
 - **H2 and H3** are unchanged (null).
 - **F_m at N = 10** stays two-level significant (-1.18 pp, adjusted [-2.16, -0.27]); N = 25 is call-only significant only; N = 50 is null.
 - Only 4 of 254 clips are dropped, yet the H1 and H4 intervals move noticeably. I have not examined why beyond the flag itself.
+
+
+### Step 8, Earnings-22 B-only replication (2026-12-12)
+
+The Earnings-22 tests that depend on arm D (H2rep, H4m) were **not run**: the D matching check failed twice (0.359 and 0.309 against 0.147; PLAN.md section 13, 2026-12-11). What was run instead is the pre-specified B-only replication of the same section: 20 B adapters (N = 10, 25, 50, 100; seeds 11, 22, 33, 44, 55; 100 steps), and frozen A plus the 20 adapters decoded with the locked sil decoder on the Earnings-22 test partition (418 clips, 20 calls). Provenance: clean checkout at commit `4a66d58`, base model revision `973afd24965f72e36ca33b3055d56a652f456b4d` (checked against the revision loaded), recorded in every decode file. Analysis: `scripts/analyze_earnings22.py` (committed before training, self-test against the Earnings-21 outputs passing). Hypotheses, intervals and the post hoc analysis were fixed in the amendment before any result existed.
+
+#### E22-H1 (preregistered, single test)
+
+##### all test calls
+
+B(100) minus B(10): -0.20 pp. Call-only 95% [-2.98, +3.06]; two-level 95% [-3.25, +3.55]. Seed-mean WER by N: 10: 18.02, 25: 17.40, 50: 16.69, 100: 17.82. Monotone: False. **Supported under the call-only rule: False**; two-level upper bound below zero: False.
+
+##### each B arm against frozen A (descriptive, unadjusted 95%)
+
+| arm | est pp | call-only 95% CI | two-level 95% CI |
+|---|---:|---|---|
+| B10_vs_A | -3.18 | [-4.86, -1.25] | [-5.06, -0.91] |
+| B25_vs_A | -3.80 | [-5.92, -1.65] | [-6.25, -1.29] |
+| B50_vs_A | -4.51 | [-6.99, -1.93] | [-7.21, -1.28] |
+| B100_vs_A | -3.37 | [-6.54, +0.42] | [-6.62, +0.85] |
+
+#### sensitivity: call 4461799 removed (19 calls)
+
+##### E22-H1
+
+B(100) minus B(10): +0.11 pp. Call-only 95% [-2.76, +3.30]; two-level 95% [-3.04, +3.84]. Seed-mean WER by N: 10: 18.11, 25: 17.71, 50: 17.05, 100: 18.22. Monotone: False. **Supported under the call-only rule: False**; two-level upper bound below zero: False.
+
+##### B vs A
+
+| arm | est pp | call-only 95% CI | two-level 95% CI |
+|---|---:|---|---|
+| B10_vs_A | -3.17 | [-5.00, -1.13] | [-5.16, -0.78] |
+| B25_vs_A | -3.56 | [-5.76, -1.38] | [-6.13, -0.99] |
+| B50_vs_A | -4.23 | [-6.71, -1.70] | [-6.95, -1.02] |
+| B100_vs_A | -3.06 | [-6.27, +0.63] | [-6.35, +1.05] |
+
+#### POST HOC (not preregistered): 39 flagged clips dropped from all arms (379 clips analysed)
+
+##### E22-H1
+
+B(100) minus B(10): -2.13 pp. Call-only 95% [-3.30, -0.93]; two-level 95% [-3.49, -0.55]. Seed-mean WER by N: 10: 16.34, 25: 14.58, 50: 13.88, 100: 14.21. Monotone: False. **Supported under the call-only rule: False**; two-level upper bound below zero: True.
+
+##### B vs A
+
+| arm | est pp | call-only 95% CI | two-level 95% CI |
+|---|---:|---|---|
+| B10_vs_A | -4.27 | [-5.68, -2.77] | [-5.77, -2.65] |
+| B25_vs_A | -6.03 | [-7.67, -4.25] | [-7.75, -4.18] |
+| B50_vs_A | -6.73 | [-8.49, -4.94] | [-8.55, -4.85] |
+| B100_vs_A | -6.40 | [-8.43, -4.25] | [-8.48, -4.11] |
+
+#### system WER and flags (descriptive; domain-turn WER has a low-n flag below 20 clips)
+
+| system | overall WER % | seed range | domain-turn WER % | clips flagged above 1.6x (sum over seeds) |
+|---|---:|---|---:|---:|
+| A | 21.20 | 21.20-21.20 | 21.73 | 0 |
+| B10 | 18.02 | 16.74-19.12 | 17.32 | 25 |
+| B100 | 17.82 | 16.11-19.27 | 12.99 | 43 |
+| B25 | 17.40 | 16.05-18.85 | 14.56 | 39 |
+| B50 | 16.69 | 15.25-19.10 | 14.61 | 37 |
+
+Reading, stated without changing any rule:
+- **E22-H1 is not supported.** B(100) minus B(10) is -0.20 pp with a call-only 95% interval of [-2.98, +3.06], and the seed-mean WER does not fall at every step (10: 18.02, 25: 17.40, 50: 16.69, 100: 17.82). B(50) is the lowest and B(100) is worse than B(50). On Earnings-21 the same test was supported under v1 and under sil with the call-only rule. The intervals are wide (about 6 pp across) because there are 20 calls and a few clips carry large errors.
+- **Each B arm against frozen A (descriptive).** B(10), B(25) and B(50) are 3.2, 3.8 and 4.5 pp better than A, intervals excluding zero. B(100) is 3.4 pp better but its interval includes zero ([-6.54, +0.42]), which by the Earnings-21 flatness definition (B(100) minus A includes zero) would call the curve flat. Frozen A is 21.20% here against 15.81% on Earnings-21.
+- **Duplication and repetition are much more common here.** Frozen A has no flagged clip. The B decodes flag 25, 39, 37 and 43 clip decodes (N = 10, 25, 50, 100; summed over 5 seeds), 39 distinct clips in all. They are concentrated: call 4469836 accounts for 41 of the flagged decodes, and one 10-word reference (a short, disfluent turn) is flagged in 20 of 20 B decodes. The examples I read are repetition loops ("let me... let me... let me...") with hypotheses of 20 to 24 times the reference length. I did not investigate the cause.
+- **Post hoc, labelled as such.** Dropping the 39 flagged clips from all arms moves B(100) minus B(10) to -2.13 pp (call-only 95% [-3.30, -0.93]), but the means still do not fall at every step (25: 14.58, 50: 13.88, 100: 14.21), so the preregistered rule would still not be met. The result is sensitive to those 39 clips, which are 9% of the test set.
+- **Sensitivity without call 4461799** changes nothing material (E22-H1 +0.11 pp, not supported).
+- Domain-turn WER (50 domain clips) is descriptive only and enters no rule.
