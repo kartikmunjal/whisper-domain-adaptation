@@ -1,5 +1,7 @@
 # synth2real
 
+Write-up: [Synthetic speech didn't help, and two decoding problems almost fooled me](POST.md)
+
 Can synthetic speech that is matched to real recordings make a Whisper-small LoRA
 adapter beat one trained on a handful of real clips, on calls it has never seen?
 
@@ -50,6 +52,15 @@ labelled in `RESULTS.md` ("v2 final summary") as confirmatory, post hoc or explo
 Reproduce the v2 numbers with `scripts/collect_redecode_errors.py`, `scripts/analyze_two_level.py` and
 `scripts/analyze_earnings22.py` (which has `--selftest`); decoding runs from a clean checkout with the base-model revision
 pinned in `configs/financial_finetune.yaml`.
+
+## Future work
+
+- **Causal test of adapter looping.** The real-only adapters loop on Earnings-22 and rarely on Earnings-21, and the cause is
+  not established (`RESULTS.md`, "v2 final summary"). The planned test holds the text, the clip count and the seeds fixed and
+  varies one factor at a time: the duration distribution of the training clips (including clips over 30 s), whether short
+  disfluent turns are in the training set, and the training length. Loops would be counted with the same 1.6 times
+  reference-length flag, with and without the compression-ratio guard, on both corpora. Not started; it needs new training
+  runs and a new preregistration.
 
 ## Evaluator
 
