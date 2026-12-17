@@ -4,11 +4,11 @@ All numbers below come from `RESULTS.md` in this folder, which cites the artifac
 
 ## The question
 
-If you have only a few real, labelled clips of in-domain speech, can synthetic speech matched to the real recordings make a Whisper-small LoRA adapter better than one trained on the real clips alone? The domain was earnings calls, and the synthetic speech came from one text-to-speech vendor with pauses sampled from the real pause distribution. I trained on 10, 25, 50 or 100 real clips, with and without synthetic clips added, and tested on calls the adapters had never seen (Earnings-21: 11 calls, 254 turns). The plan was locked on 2026-12-08 with four hypotheses: H1, real-only adapters improve as real clips increase; H2, pause-matched synthetic speech beats naive synthetic speech; H3, a classifier that selects synthetic clips beats keeping all of them; H4, real plus synthetic beats real-only at 50 clips or fewer.
+If you have only a few real, labeled clips of in-domain speech, can synthetic speech matched to the real recordings make a Whisper-small LoRA adapter better than one trained on the real clips alone? The domain was earnings calls, and the synthetic speech came from one text-to-speech vendor with pauses sampled from the real pause distribution. I trained on 10, 25, 50 or 100 real clips, with and without synthetic clips added, and tested on calls the adapters had never seen (Earnings-21: 11 calls, 254 turns). The plan was locked on 2026-12-08 with four hypotheses: H1, real-only adapters improve as real clips increase; H2, pause-matched synthetic speech beats naive synthetic speech; H3, a classifier that selects synthetic clips beats keeping all of them; H4, real plus synthetic beats real-only at 50 clips or fewer.
 
-## The null result (confirmatory)
+## The null result under the original decoder (confirmatory)
 
-H1 held. Test WER fell from 11.47% at 10 clips to 9.76% at 100 clips, against 15.65% for the frozen model. B(100) minus B(10) was -1.70 pp, Holm-adjusted interval [-2.34, -1.03].
+These are the Earnings-21 numbers under the original chunked decoder, the one used for the preregistered v1 analysis. The final numbers, under the locked decoder, are further down. H1 held. Test WER fell from 11.47% at 10 clips to 9.76% at 100 clips, against 15.65% for the frozen model. B(100) minus B(10) was -1.70 pp, Holm-adjusted interval [-2.34, -1.03].
 
 H4 did not. Adding synthetic speech changed WER by -0.10, -0.06 and +0.19 pp at 10, 25 and 50 clips, with adjusted intervals [-0.56, +0.39], [-0.37, +0.36] and [-0.11, +0.58]. All include zero. H3 did not either: +0.12 pp, [-0.19, +0.74]. A sensitivity analysis that matched the real-clip training exposure found the mixed arm worse (+0.30, +1.90 and +2.82 pp, 95% intervals [-0.45, +1.26], [+0.52, +3.97] and [+0.70, +5.35]). With 11 test calls, small effects are not detectable: this is "no effect found at this size", not "no effect".
 
@@ -16,13 +16,34 @@ H4 did not. Adding synthetic speech changed WER by -0.10, -0.06 and +0.19 pp at 
 
 H2 looked like a win. Pause-matched synthetic minus naive synthetic was -0.92 pp, adjusted [-3.19, -0.04], which met the preregistered rule. On the dev calls the same contrast was +0.19 pp, and the effect was mostly one clip.
 
-The cause was the decoder. Long turns were transcribed in 30-second chunks, and the chunked decoder sometimes emitted a turn twice. Naive-synthetic WER ranged from 15.05% to 16.20% across five seeds, and that spread made the comparison look favourable.
+The cause was the decoder. Long turns were transcribed in 30-second chunks, and the chunked decoder sometimes emitted a turn twice. Naive-synthetic WER ranged from 15.05% to 16.20% across five seeds, and that spread made the comparison look favorable.
 
 I fixed it with a rule written before I looked: compare candidate decoders on dev, drop any whose frozen-model WER is more than 1.0 pp worse (a guard against avoiding duplication by dropping speech), then prefer the fewest clips whose output is over 1.6 times the reference length. The first dev set held no long turns, so the rule kept the old decoder. That was a blind spot in the test, not in the rule. A second check on long training-pool turns, added by dated amendment, found the old decoder flagged 6 clips and the two alternatives none. I locked a silence-segmented decoder (it cuts at the quietest point in the last 6 seconds of each 30-second window) and redid all 76 test decodes with the same adapters and no retraining.
 
-Under the new decoder H2 disappeared: -0.03 pp, adjusted [-0.33, +0.28], and the naive-synthetic seeds tightened to 15.25% to 15.34%. H4 at 10 clips became call-only significant, -0.94 pp, adjusted [-1.51, -0.54], but not at 25 clips (-0.13 pp, [-0.37, +0.13]) or 50 clips (+0.34 pp, [-0.03, +0.83]), so H4 stays unsupported. The 10-clip result depends on the decoder: it barely moved the mixed arm (11.27% against 11.37%) and made every real-only arm 0.3 to 0.8 pp worse.
+Under the new decoder H2 disappeared: -0.03 pp, adjusted [-0.33, +0.28], and the naive-synthetic seeds tightened to 15.25% to 15.34%. I also added a two-level bootstrap that resamples calls and then each arm's five seeds, reported beside the call-only intervals. Under it the old H2 interval, [-3.19, -0.04] call-only, had been [-3.51, +0.01].
 
-I also added a two-level bootstrap that resamples calls and then each arm's five seeds, reported beside the call-only intervals. Under it the old H2 interval was [-3.51, +0.01], and under the new decoder the adjusted intervals for H4 at 10 clips and for H1 are [-2.51, +0.21] and [-3.49, +0.30]. A post hoc check dropping the four clips flagged for duplication from every arm keeps H4 at 10 clips call-only significant (-0.72 pp, [-0.89, -0.52]) and makes the two-level H1 interval exclude zero ([-2.97, -0.88]). Verdicts that turn on a handful of clips are not stable findings.
+## Final Earnings-21 results (locked decoder)
+
+These are the study's final Earnings-21 numbers (confirmatory: the locked-decoder re-decode under the v2 amendments; call-only is the preregistered rule and the two-level interval is reported beside it). Frozen WER is 15.81%. Real-only WER is 12.21%, 11.02%, 10.66% and 10.54% at 10, 25, 50 and 100 clips. Each beats the frozen model (descriptive 95% intervals):
+
+| Arm | B minus frozen | Call-only | Two-level |
+|---|---:|---|---|
+| 10 clips | -3.60 pp | [-4.88, -2.31] | [-5.06, -2.03] |
+| 25 clips | -4.79 pp | [-6.19, -3.37] | [-6.31, -3.27] |
+| 50 clips | -5.15 pp | [-6.60, -3.68] | [-6.63, -3.63] |
+| 100 clips | -5.27 pp | [-7.01, -3.44] | [-7.05, -3.38] |
+
+The hypothesis tests, with Holm-adjusted intervals:
+
+| Test | Estimate | Call-only | Two-level |
+|---|---:|---|---|
+| H1, B(100) minus B(10) | -1.67 pp | [-2.63, -0.34] | [-3.49, +0.30] |
+| H3, E minus E0 | +0.05 pp | [-0.03, +0.11] | [-0.06, +0.16] |
+| H4, 10 clips | -0.94 pp | [-1.51, -0.54] | [-2.51, +0.21] |
+| H4, 25 clips | -0.13 pp | [-0.37, +0.13] | [-1.11, +0.84] |
+| H4, 50 clips | +0.34 pp | [-0.03, +0.83] | [-0.61, +1.53] |
+
+H1 is supported by the call-only rule but not by the two-level interval. H3 is null. H4 passes the call-only rule at 10 clips only and fails the two-level interval there, so it is not supported overall. The 10-clip result depends on the decoder: the new decoder barely moved the mixed arm (11.27% against 11.37%) and made every real-only arm 0.3 to 0.8 pp worse. A post hoc check dropping the four clips flagged for duplication from every arm keeps H4 at 10 clips call-only significant (-0.72 pp, [-0.89, -0.52]) and makes the two-level H1 interval exclude zero ([-2.97, -0.88]). Verdicts that turn on a handful of clips are not stable findings.
 
 ## The second problem: a replication that failed, and adapter loops
 
