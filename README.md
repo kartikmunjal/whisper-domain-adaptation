@@ -2,67 +2,24 @@
 
 # Whisper Domain Adaptation
 
-Reproducible evaluation of Whisper-small LoRA adaptation for specialized
-vocabulary, plus preregistered neural-codec and text-to-codec-token studies.
+A Whisper-small LoRA research repository led by [synth2real v2](synth2real/RESULTS.md#v2-final-summary-written-2026-12-12), a study of whether pause-matched synthetic speech helps when labeled earnings-call audio is scarce.
 
 Author: **Kartik Munjal**.
 
-## Research status
+## Latest findings
 
-The projected financial value has been withdrawn. It is replaced by two direct
-five-seed measurements:
+- **Confirmatory, Earnings-21.** With the locked silence-segmented decoder, adding synthetic speech did not support H4 overall. At 10 real clips, the mixture lowered WER by 0.94 percentage points under the preregistered call-only rule (Holm-adjusted interval −1.51 to −0.54). The calls-and-seeds interval crossed zero (−2.51 to +0.21), and the 25- and 50-clip budgets did not pass. Real-only data efficiency (H1) held under the call-only rule, with B(100) minus B(10) at −1.67 points (−2.63 to −0.34), while the calls-and-seeds interval crossed zero (−3.49 to +0.30). The pause-matching (H2) and classifier-selection (H3) contrasts did not pass. [Locked-decoder analysis](synth2real/results/v2_bootstrap_sil/analysis_two_level.json)
+- **Confirmatory, Earnings-22.** The real-only data-efficiency replication did not support E22-H1 under the locked decoder (−0.20 points, call-only 95% CI −2.98 to +3.06, with nonmonotone means). The synthetic-dependent tests were not run after arm D failed the matching gate twice (absolute silence-fraction Cliff’s delta 0.359 and 0.309 against a limit of 0.147). [B-only analysis](synth2real/results/earnings22/analysis/analysis_earnings22.json) · [First gate report](synth2real/results/earnings22/corpus_report_attempt1.json) · [Second gate report](synth2real/results/earnings22/corpus_report_attempt2.json)
+- **Post hoc.** Removing four flagged Earnings-21 clips changes the two-level H1 verdict. The 10-clip H4 result still passes only under the call-only analysis. [Clip-exclusion sensitivity](synth2real/results/v2_bootstrap_sil_dropflagged/analysis_two_level.json)
+- **Exploratory.** Applying a fixed compression-ratio fallback reverses the Earnings-22 real-only verdict (−3.21 points, call-only 95% CI −4.32 to −2.35). The cause of the adapter looping remains unknown. [Fallback analysis](synth2real/results/v2_exploratory_fallback/analysis_earnings22/analysis_earnings22.json) · [Looping analysis](synth2real/results/v2_exploratory_looping/describe_looping.json)
 
-- the leakage-controlled but optimistic
-  [Edge-TTS result](experiments/results/financial_research/summary.md); and
-- the external-validity
-  [real Earnings-21 result](experiments/results/earnings21/summary.md).
+See the [locked plan and amendments](synth2real/PLAN.md), [study guide](synth2real/README.md), and [claim-to-artifact audit](docs/audits/R0-001.md).
 
-The real-audio study finds that the synthetic-trained adapters regress overall
-relative to frozen Whisper-small; the paired trial interval excludes zero.
-Domain change is inconclusive, while the common-control slice exposes a stable
-regression. Figures, intervals, and per-seed predictions live in the generated
-artifacts rather than being hand-entered here.
+## Superseded and withdrawn claims
 
-> **Superseded in part (2026-12-10).** The "stable regression" in the common-control slice rests on one
-> clip, and the paired interval above resamples trials, not calls. A later call-clustered study
-> ([synth2real/RESULTS.md](synth2real/RESULTS.md)) puts the naive-synthetic regression at +0.78 pp overall on 15 calls
-> and finds it is not specific to silence. The text above is kept as the record of what was reported then.
+The original chunked-decoder results remain in the [v1 record](https://github.com/kartikmunjal/whisper-domain-adaptation/blob/synth2real-v1/synth2real/RESULTS.md). Use v2 for the decoder-sensitive H2 and H4 conclusions. The earlier Earnings-21 common-speech regression rested on one clip, and the observed silence mismatch did not establish a cause. The [original real-audio report](experiments/results/earnings21/summary.md), [regression diagnosis](experiments/results/earnings21/REGRESSION_DIAGNOSIS.md), and [augmentation comparison](experiments/results/earnings21_augmented/comparison.md) retain those analyses.
 
-The preregistered [synthetic-to-real diagnosis](experiments/results/earnings21/REGRESSION_DIAGNOSIS.md)
-finds a large silence-fraction mismatch (Cliff's delta -0.510) after correcting
-an invalid silence-floor SNR estimator. That correction reduced the SNR effect
-to 0.448, below its locked trigger, but silence still triggered the fixed
-augmentation ablation. Five augmented adapters averaged 11.70% real-audio WER
-versus 11.47% for the clean-synthetic adapters (paired +0.23 points; the 95%
-trial interval crosses zero), while common-control WER worsened by 0.53 points.
-The [ablation report](experiments/results/earnings21_augmented/comparison.md)
-therefore rejects augmentation as an improvement rather than selecting it.
-
-> **Superseded in part (2026-12-10).** The silence-fraction mismatch is a correct description of those 20 clips and
-> the synthetic manifest, but the later study ([synth2real/RESULTS.md](synth2real/RESULTS.md)) shows the regression
-> appears in every silence, speaking-rate and SNR band, so silence is an association here, not a demonstrated cause.
-> Pause-matched synthetic speech (arm D) beat its naive-text control by a small, fragile margin on the sealed test
-> partition that the dev partition did not show, and adding synthetic speech to real clips did not help; see that file.
-
-The previous medical, rank, data-scaling, synthetic-mixture, prefix-tuning, and
-catastrophic-forgetting numbers were not accompanied by sufficient primary run
-artifacts and are not treated as verified. The completed replacement medical
-study uses synthetic train/validation data and 24 evaluation-only English Corti
-`med-dictate` recordings. Frozen Whisper-small obtains 24.93% WER; five medical
-adapters average 29.80% (95% trial-bootstrap CI 28.89–30.73%), a regression of
-4.87 points (3.99–5.87). This negative result is retained rather than selected
-away.
-
-### synth2real (2026-12-11): can matched synthetic speech help a small real-data adapter?
-
-A preregistered study on 26 aligned Earnings-21 calls (11 sealed test calls, five seeds per system). **Headline: a null
-result.** Real-only data efficiency holds (WER 11.47% at 10 real clips down to 9.76% at 100, against 15.65% frozen), but
-adding pause-matched synthetic speech to 10, 25 or 50 real clips did not beat the real clips alone (differences -0.10,
--0.06 and +0.19 pp, intervals include zero), and a post-hoc matched-exposure check made it worse. Classifier selection of
-synthetic clips did nothing, and pause matching beat its naive-text control only weakly and not on dev. This also
-supersedes the silence-fraction diagnosis and "stable common-slice regression" above (the regression is small and not
-specific to silence). Plan, amendments, tables and limits: [synth2real/RESULTS.md](synth2real/RESULTS.md) and
-[synth2real/PLAN.md](synth2real/PLAN.md).
+The earlier clinical domain-term improvement and financial value projection were withdrawn. The clinical claim lacks sufficient primary run artifacts. The original notebook outputs remain available as historical material, and the separate [saved medical evaluation](experiments/results/medical_research/summary.md) records an overall WER regression on held-out Corti audio.
 
 ## Locked follow-on studies
 
@@ -166,7 +123,7 @@ The experiment uses:
 - 10,000 paired utterance-bootstrap resamples; and
 - complete run provenance, manifest hashes, predictions, and adapters.
 
-The confirmatory table in this section uses synthetic evaluation.
+The [confirmatory financial report](experiments/results/financial_research/summary.md) uses synthetic evaluation.
 **TTS-on-TTS evaluation is optimistic.** The separate Earnings-21 anchor uses
 licensed real audio and official transcript/RTTM metadata. Its generated
 manual-listening ledger remains explicitly pending, so the repository does not
