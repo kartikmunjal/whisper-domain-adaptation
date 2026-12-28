@@ -14,6 +14,8 @@ reused unchanged for training; nothing in this folder depends on it for evaluati
 
 ## Current evidence (v2)
 
+The Earnings-21 locked-decoder reanalysis was specified before the re-decode and used the test calls already evaluated in v1. Earnings-22 supplied the separate replication corpus.
+
 - **Confirmatory, Earnings-21.** Under the locked silence-segmented decoder, H1 passes the preregistered call-only rule, while the two-level interval includes zero. H2 and H3 are unsupported. H4 passes only at 10 real clips under the call-only rule. The 10-clip result depends on the decoder, its two-level interval includes zero, and H4 is unsupported overall. [Locked-decoder analysis](results/v2_bootstrap_sil/analysis_two_level.json)
 - **Confirmatory, Earnings-22.** The arm D matching check failed twice, so the synthetic-dependent replication tests were not run. The B-only replication did not support E22-H1 under the locked decoder. [Gate attempt 1](results/earnings22/corpus_report_attempt1.json) · [Gate attempt 2](results/earnings22/corpus_report_attempt2.json) · [B-only analysis](results/earnings22/analysis/analysis_earnings22.json)
 - **Post hoc.** Dropping the flagged Earnings-21 clips changes the two-level H1 verdict. [Sensitivity analysis](results/v2_bootstrap_sil_dropflagged/analysis_two_level.json)
