@@ -6,18 +6,30 @@ Can synthetic speech that is matched to real recordings make a Whisper-small LoR
 adapter beat one trained on a handful of real clips, on calls it has never seen?
 
 This folder is self-contained: it holds the preregistration, the evaluator, the
-data-preparation scripts and the results template. It continues an earlier
+data-preparation scripts and the results. It continues an earlier
 diagnosis in the parent repository (`whisper-domain-adaptation`), where adapters
 trained on synthetic financial speech regressed on real Earnings-21 audio. Code
 in the parent repository (`scripts/run_finetune.py`, `src/whisper_adapt`) is
 reused unchanged for training; nothing in this folder depends on it for evaluation.
 
+## Current evidence (v2)
+
+The Earnings-21 locked-decoder reanalysis was specified before the re-decode and used the test calls already evaluated in v1. Earnings-22 supplied the separate replication corpus.
+
+- **Confirmatory, Earnings-21.** Under the locked silence-segmented decoder, H1 passes the preregistered call-only rule, while the two-level interval includes zero. H2 and H3 are unsupported. H4 passes only at 10 real clips under the call-only rule. The 10-clip result depends on the decoder, its two-level interval includes zero, and H4 is unsupported overall. [Locked-decoder analysis](results/v2_bootstrap_sil/analysis_two_level.json)
+- **Confirmatory, Earnings-22.** The arm D matching check failed twice, so the synthetic-dependent replication tests were not run. The B-only replication did not support E22-H1 under the locked decoder. [Gate attempt 1](results/earnings22/corpus_report_attempt1.json) · [Gate attempt 2](results/earnings22/corpus_report_attempt2.json) · [B-only analysis](results/earnings22/analysis/analysis_earnings22.json)
+- **Post hoc.** Dropping the flagged Earnings-21 clips changes the two-level H1 verdict. [Sensitivity analysis](results/v2_bootstrap_sil_dropflagged/analysis_two_level.json)
+- **Exploratory.** A fixed compression-ratio fallback reverses the Earnings-22 H1 verdict and barely acts on Earnings-21. The cause of the looping remains unknown. [Earnings-22 fallback](results/v2_exploratory_fallback/analysis_earnings22/analysis_earnings22.json) · [Earnings-21 fallback](results/v2_exploratory_fallback/analysis_earnings21/analysis_earnings22.json) · [Looping analysis](results/v2_exploratory_looping/describe_looping.json)
+- **Historical v1.** The original decoder supported H2 and found no qualifying H4 contrast. The locked-decoder analysis supersedes those verdicts for current reporting. [v1 results](https://github.com/kartikmunjal/whisper-domain-adaptation/blob/synth2real-v1/synth2real/RESULTS.md)
+
+The [v2 final summary](RESULTS.md#v2-final-summary-written-2026-12-12) records the decision rules, intervals and limitations. For offline regeneration from saved outputs, see [R0-001](../docs/audits/R0-001.md#verification).
+
 ## Files
 
 | Path | What it is |
 |---|---|
-| `PLAN.md` | The preregistration: hypotheses, arms, splits, metrics, statistics, decision rules, gates, stop rules. Has a "Locked on" date that stays blank until the project owner approves it. |
-| `RESULTS.md` | Results, one block per phase. Blocks are written by scripts from committed artifacts, never typed by hand. |
+| `PLAN.md` | The preregistration: hypotheses, arms, splits, metrics, statistics, decision rules, gates, stop rules. Locked on 2026-12-08, with dated amendments. |
+| `RESULTS.md` | Phase results, v2 analyses and a final summary. The report cites the saved artifacts and generating scripts. |
 | `slice_eval/` | The evaluator (section "Evaluator" below). |
 | `data_prep/build_turns.py` | Builds the turn table and the call-disjoint split from the pinned public Earnings-21 files. No audio needed. |
 | `data_prep/cut_clips.py` | Cuts clip audio and writes a manifest. |
@@ -25,33 +37,8 @@ reused unchanged for training; nothing in this folder depends on it for evaluati
 | `data/earnings22/` | v2 replication: `turns.parquet`, `splits.json`, manifests, `lock.json`. Audio and the download cache are not committed. |
 | `results/v2_*`, `results/earnings22/` | v2 decodes (transcripts only), analyses and the Earnings-22 D-gate reports. |
 | `configs/` | Metric config and the domain-term list (a copy, with its hash recorded). |
-| `scripts/` | Launchers for training runs (PowerShell, for the RTX 3070 machine). |
+| `scripts/` | Training and decoding launchers, offline analysis and report writers. |
 | `tests/` | Unit tests and a command-line test on a foreign manifest. |
-
-## Status
-
-All phases have run (PLAN locked 2026-12-08, sealed test evaluated 2026-12-09). Main result: a null for
-H4 (real plus synthetic did not beat real-only at 10, 25 or 50 clips); real-only data efficiency (H1) is supported.
-See `RESULTS.md`.
-
-**v2 (2026-12-10 to 2026-12-12).** Built on the v1 above (tag `synth2real-v1`); the v1 record is unchanged. Every part is
-labelled in `RESULTS.md` ("v2 final summary") as confirmatory, post hoc or exploratory.
-
-- *Confirmatory, Earnings-21.* With a decoder locked by a rule written before looking (silence-segmented, because the
-  chunked v1 decoder sometimes emits a long turn twice), the D-versus-C2 effect (H2) disappears; H4 passes at N = 10 only
-  under the call-only rule and depends on the decoder; real-only data efficiency (H1) holds under the call-only rule.
-  Two-level intervals (calls and seeds) are reported next to the call-only ones. A post hoc sensitivity drops the 4 clips
-  flagged for duplication.
-- *Confirmatory, Earnings-22.* The arm D matching check failed twice (0.359, then 0.309; limit 0.147), so the D-dependent
-  replication was not run. The B-only replication (20 adapters, frozen A, same decoder, pinned base model, clean checkout)
-  does not support E22-H1 under the preregistered decode.
-- *Exploratory.* One fixed decode-time guard (Whisper's compression-ratio fallback) reverses the E22-H1 verdict on
-  Earnings-22 and barely acts on Earnings-21. **The cause of the decode looping is not established**; the training clips
-  are all 30 s or shorter and over half the test clips are longer, which is an association, not a shown cause.
-
-Reproduce the v2 numbers with `scripts/collect_redecode_errors.py`, `scripts/analyze_two_level.py` and
-`scripts/analyze_earnings22.py` (which has `--selftest`); decoding runs from a clean checkout with the base-model revision
-pinned in `configs/financial_finetune.yaml`.
 
 ## Future work
 
